@@ -136,7 +136,7 @@
         .starter-egg-row {
             display: flex;
             justify-content: center;
-            gap: 26px;
+            gap: 18px;
             margin-top: 6px;
         }
         .starter-egg-choice {
@@ -158,6 +158,12 @@
             font-size: 13px;
             font-weight: bold;
             color: #555;
+        }
+        @media (max-width: 480px) {
+            .starter-egg-row { gap: 4px; }
+            .starter-egg-choice { padding: 8px 4px; }
+            .starter-egg-choice img { width: 72px; }
+            .starter-egg-label { font-size: 11px; }
         }
 
         /* アカウント作成用追加 */
@@ -2074,6 +2080,10 @@
                     <img src="assets/images/fire_1.png" alt="火属性の卵">
                     <div class="starter-egg-label">🔥 火属性</div>
                 </div>
+                <div class="starter-egg-choice" data-type="water">
+                    <img src="assets/images/water_1.png" alt="水属性の卵">
+                    <div class="starter-egg-label">💧 水属性</div>
+                </div>
             </div>
         </div>
     </div>
@@ -2840,7 +2850,7 @@
     <script type="module" src="gacha.js?v=2"></script>
     <script type="module" src="equipment.js?v=3"></script>
     <script type="module" src="storage.js?v=2"></script>
-    <script type="module" src="profile.js?v=4"></script>
+    <script type="module" src="profile.js?v=5"></script>
     <script type="module" src="gift.js?v=4"></script>
     <script type="module" src="friends.js?v=2"></script>
     <script type="module" src="match.js?v=2"></script>
