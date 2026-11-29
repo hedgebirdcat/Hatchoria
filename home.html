@@ -944,7 +944,20 @@
             cursor: pointer;
         }
         .ranking-name-button:hover { color: #fff59d; text-decoration: underline; }
-        .ranking-title { color: #d7e3ff; font-size: 11px; }
+        .ranking-title {
+            display: flex;
+            align-items: center;
+            min-height: 28px;
+            color: #d7e3ff;
+            font-size: 11px;
+        }
+        .ranking-title-image {
+            display: block;
+            width: min(100%, 104px);
+            height: 28px;
+            object-fit: contain;
+            object-position: left center;
+        }
         .ranking-value {
             min-width: 0;
             color: #fff59d;
@@ -953,6 +966,13 @@
             text-align: right;
             white-space: normal;
             overflow-wrap: anywhere;
+        }
+        .profile-title-image {
+            display: block;
+            width: min(180px, 100%);
+            height: 52px;
+            object-fit: contain;
+            object-position: left center;
         }
         .ranking-no-record { color: #cfd8dc; font-size: 12px; }
         .ranking-friend-request-modal {
@@ -2862,14 +2882,14 @@
         window.onload = () => { updateDisplay(); };
     </script>
     <script type="module" src="screenNav.js?v=6"></script>
-    <script type="module" src="ranking.js?v=8"></script>
+    <script type="module" src="ranking.js?v=9"></script>
     <script type="module" src="game.js?v=5"></script>
     <script type="module" src="gacha.js?v=2"></script>
     <script type="module" src="equipment.js?v=3"></script>
     <script type="module" src="storage.js?v=2"></script>
-    <script type="module" src="profile.js?v=5"></script>
+    <script type="module" src="profile.js?v=6"></script>
     <script type="module" src="gift.js?v=4"></script>
-    <script type="module" src="friends.js?v=2"></script>
+    <script type="module" src="friends.js?v=3"></script>
     <script type="module" src="match.js?v=2"></script>
 </body>
 </html>
