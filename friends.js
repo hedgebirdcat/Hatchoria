@@ -67,6 +67,20 @@ function getTitleLabel(id) {
 
 }
 
+const TITLE_IMAGES = {
+    beginner: "assets/images/syougou-HatchOria.png",
+    apprentice: "assets/images/syougou-minarai.png",
+    skilled: "assets/images/syougou-itininmae.png"
+};
+
+function getTitleDisplayHtml(id) {
+    const label = getTitleLabel(id);
+    const imageSrc = TITLE_IMAGES[id];
+    return imageSrc
+        ? `<img class="profile-title-image" src="${imageSrc}" alt="${label}" title="${label}">`
+        : label;
+}
+
 // ======================================
 // モンスター画像(レベルに応じた進化段階)
 // ======================================
@@ -136,7 +150,7 @@ async function openFriendProfile(uid, fallbackName) {
 
         els.friendProfileRank.innerText = "Lv." + data.level;
         els.friendProfileName.innerText = data.accountName || "プレイヤー";
-        els.friendProfileTitle.innerText = getTitleLabel(data.title);
+        els.friendProfileTitle.innerHTML = getTitleDisplayHtml(data.title);
         els.friendProfileIntro.innerText = data.selfIntro || "未設定";
 
     } catch (error) {
