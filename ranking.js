@@ -30,6 +30,12 @@ const TITLES = {
     legend: "伝説の調教師"
 };
 
+const TITLE_IMAGES = {
+    beginner: "assets/images/syougou-HatchOria.png",
+    apprentice: "assets/images/syougou-minarai.png",
+    skilled: "assets/images/syougou-itininmae.png"
+};
+
 const JAPAN_TIME_ZONE = "Asia/Tokyo";
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 let loadedPeriodKey = "";
@@ -78,6 +84,14 @@ function escapeHtml(value) {
     }[character]));
 }
 
+function renderRankingTitle(titleId, titleLabel) {
+    const imageSrc = TITLE_IMAGES[titleId];
+    if (imageSrc) {
+        return `<img class="ranking-title-image" src="${imageSrc}" alt="${escapeHtml(titleLabel)}" title="${escapeHtml(titleLabel)}">`;
+    }
+    return escapeHtml(titleLabel);
+}
+
 function setActiveTab(scope, metric) {
     document.querySelectorAll(`.ranking-tab[data-ranking-scope="${scope}"]`).forEach((button) => {
         const active = button.dataset.rankingMetric === metric;
@@ -113,7 +127,7 @@ function renderRows(scope, users, metric) {
         return `<li class="ranking-row rank-${rank}">
             <span class="ranking-rank">${rank}</span>
             <button type="button" class="ranking-name ranking-name-button" data-ranking-uid="${escapeHtml(user.uid)}" data-ranking-name="${escapeHtml(user.accountName || "名前未設定")}">${escapeHtml(user.accountName || "名前未設定")}</button>
-            <span class="ranking-title">${escapeHtml(title)}</span>
+            <span class="ranking-title">${renderRankingTitle(user.title, title)}</span>
             <span class="ranking-value">${value.toLocaleString()} ${METRICS[metric].unit}</span>
         </li>`;
     });
