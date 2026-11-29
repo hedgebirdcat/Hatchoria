@@ -38,6 +38,20 @@ function getTitleLabel(id) {
     return t ? t.label : "なし";
 }
 
+const TITLE_IMAGES = {
+    beginner: "assets/images/syougou-HatchOria.png",
+    apprentice: "assets/images/syougou-minarai.png",
+    skilled: "assets/images/syougou-itininmae.png"
+};
+
+function getTitleDisplayHtml(id) {
+    const label = getTitleLabel(id);
+    const imageSrc = TITLE_IMAGES[id];
+    return imageSrc
+        ? `<img class="profile-title-image" src="${imageSrc}" alt="${label}" title="${label}">`
+        : label;
+}
+
 let els = {};
 
 function cacheElements() {
@@ -239,7 +253,7 @@ function openProfile() {
     els.profileNameDisplay.innerText = player ? player.accountName : "---";
     els.profileCodeDisplay.innerText = player ? player.friendCode : "----------";
     els.profileRankDisplay.innerText = player ? "Lv." + player.level : "Lv.1";
-    els.titleDisplay.innerText = player ? getTitleLabel(player.title) : "なし";
+    els.titleDisplay.innerHTML = player ? getTitleDisplayHtml(player.title) : "なし";
     els.introDisplay.innerText = (player && player.selfIntro) ? player.selfIntro : "未設定";
 
     els.profileCopyBtn.innerText = "コピー";
