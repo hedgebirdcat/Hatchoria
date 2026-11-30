@@ -331,6 +331,71 @@
         .profile-edit-box.show {
             display: block;
         }
+        .title-select-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 61000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(0, 0, 0, .58);
+        }
+        .title-select-overlay.show { display: flex; }
+        .title-select-card {
+            width: min(92vw, 560px);
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 22px;
+            border: 3px solid #e91e63;
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 12px 36px rgba(0,0,0,.35);
+        }
+        .title-select-heading {
+            color: #e91e63;
+            font-size: 22px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .title-selection-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(150px, .8fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+        .title-option-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+        .title-option-card {
+            position: relative;
+            min-height: 76px;
+            padding: 7px;
+            border: 2px solid #cfd8dc;
+            border-radius: 12px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: border-color .15s ease, background .15s ease, transform .15s ease;
+        }
+        .title-option-card:hover:not(:disabled) { transform: translateY(-2px); border-color: #e91e63; }
+        .title-option-card.selected { border-color: #e91e63; background: #fce4ec; box-shadow: 0 0 0 2px rgba(233,30,99,.16); }
+        .title-option-card.locked { cursor: not-allowed; opacity: .48; filter: grayscale(.5); }
+        .title-option-image { display: block; width: 100%; height: 42px; object-fit: contain; }
+        .title-option-text { display: flex; height: 42px; align-items: center; justify-content: center; color: #455a64; font-size: 12px; font-weight: 900; text-align: center; }
+        .title-option-name { margin-top: 4px; color: #455a64; font-size: 10px; font-weight: bold; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .title-option-lock { position: absolute; top: 4px; right: 5px; font-size: 12px; }
+        .title-description-panel { min-height: 150px; padding: 14px; border-radius: 14px; background: #f5f7f8; border: 1px solid #cfd8dc; }
+        .title-description-label { color: #e91e63; font-size: 12px; font-weight: 900; }
+        .title-description-text { margin-top: 12px; color: #37474f; font-size: 14px; font-weight: bold; line-height: 1.7; }
+        @media (max-width: 480px) {
+            .title-select-card { padding: 16px; }
+            .title-selection-layout { grid-template-columns: 1fr; }
+            .title-description-panel { min-height: 78px; }
+            .title-description-text { margin-top: 6px; font-size: 12px; }
+        }
         .profile-edit-box input,
         .profile-edit-box select,
         .profile-edit-box textarea {
@@ -2198,11 +2263,20 @@
                     <div id="profile-title-display" class="profile-value">なし</div>
                     <button id="profile-title-edit-btn" class="edit-btn">変更</button>
                 </div>
-                <div id="profile-title-edit-box" class="profile-edit-box">
-                    <select id="profile-title-select"></select>
-                    <div class="profile-edit-actions">
-                        <button id="profile-title-save-btn" class="primary-btn-small">保存</button>
-                        <button id="profile-title-cancel-btn" class="secondary-btn-small">キャンセル</button>
+                <div id="profile-title-edit-box" class="title-select-overlay" role="dialog" aria-modal="true" aria-labelledby="title-select-heading">
+                    <div class="title-select-card">
+                        <div id="title-select-heading" class="title-select-heading">称号を選択</div>
+                        <div class="title-selection-layout">
+                            <div id="profile-title-options" class="title-option-grid"></div>
+                            <div class="title-description-panel">
+                                <div class="title-description-label">称号の説明</div>
+                                <div id="profile-title-description" class="title-description-text">称号を選択してください。</div>
+                            </div>
+                        </div>
+                        <div class="profile-edit-actions">
+                            <button id="profile-title-save-btn" class="primary-btn-small">変更</button>
+                            <button id="profile-title-cancel-btn" class="secondary-btn-small">閉じる</button>
+                        </div>
                     </div>
                 </div>
 
@@ -2887,7 +2961,7 @@
     <script type="module" src="gacha.js?v=2"></script>
     <script type="module" src="equipment.js?v=3"></script>
     <script type="module" src="storage.js?v=2"></script>
-    <script type="module" src="profile.js?v=6"></script>
+    <script type="module" src="profile.js?v=7"></script>
     <script type="module" src="gift.js?v=4"></script>
     <script type="module" src="friends.js?v=3"></script>
     <script type="module" src="match.js?v=2"></script>
