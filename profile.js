@@ -52,6 +52,60 @@ function getTitleDisplayHtml(id) {
         : label;
 }
 
+let selectedTitleId = "";
+
+function getTitleImageSrc(id) {
+    return TITLE_IMAGES[id] || "";
+}
+
+function getTitleDescription(title) {
+    if (!title) return "称号を付けずにプレイします。";
+    return `モンスターレベル${title.minLevel}達成で解放される称号です。`;
+}
+
+function updateTitleDescription() {
+    if (!els.titleDescription) return;
+    const title = TITLES.find((item) => item.id === selectedTitleId);
+    els.titleDescription.innerText = title ? getTitleDescription(title) : "称号を付けずにプレイします。";
+}
+
+function renderTitleOptions(player) {
+    if (!els.titleOptions) return;
+
+    const options = [{ id: "", label: "称号なし", minLevel: 0 }, ...TITLES];
+    els.titleOptions.innerHTML = options.map((title) => {
+        const isLocked = title.id && player.level < title.minLevel;
+        const imageSrc = getTitleImageSrc(title.id);
+        const selected = title.id === selectedTitleId;
+        const lockedClass = isLocked ? " locked" : "";
+        const selectedClass = selected ? " selected" : "";
+        const lockMark = isLocked ? `<span class="title-option-lock" aria-label="未解放">🔒</span>` : "";
+        const visual = imageSrc
+            ? `<img class="title-option-image" src="${imageSrc}" alt="${title.label}">`
+            : `<div class="title-option-text">${title.label}</div>`;
+        return `<button type="button" class="title-option-card${lockedClass}${selectedClass}" data-title-id="${title.id}" data-locked="${Boolean(isLocked)}">
+            ${visual}${lockMark}<div class="title-option-name">${title.label}</div>
+        </button>`;
+    }).join("");
+
+    els.titleOptions.querySelectorAll(".title-option-card").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (button.dataset.locked === "true") {
+                const lockedTitle = TITLES.find((item) => item.id === button.dataset.titleId);
+                els.titleDescription.innerText = lockedTitle
+                    ? `モンスターレベル${lockedTitle.minLevel}に到達すると解放されます。`
+                    : "この称号はまだ選択できません。";
+                return;
+            }
+            selectedTitleId = button.dataset.titleId || "";
+            els.titleOptions.querySelectorAll(".title-option-card").forEach((option) => {
+                option.classList.toggle("selected", option.dataset.titleId === selectedTitleId);
+            });
+            updateTitleDescription();
+        });
+    });
+}
+
 let els = {};
 
 function cacheElements() {
@@ -90,7 +144,8 @@ function cacheElements() {
         titleDisplay: document.getElementById("profile-title-display"),
         titleEditBtn: document.getElementById("profile-title-edit-btn"),
         titleEditBox: document.getElementById("profile-title-edit-box"),
-        titleSelect: document.getElementById("profile-title-select"),
+        titleOptions: document.getElementById("profile-title-options"),
+        titleDescription: document.getElementById("profile-title-description"),
         titleSaveBtn: document.getElementById("profile-title-save-btn"),
         titleCancelBtn: document.getElementById("profile-title-cancel-btn"),
 
@@ -340,14 +395,9 @@ function openTitleEdit() {
     const player = getPlayerData();
     if (!player) return;
 
-    const unlocked = getUnlockedTitles(player.level);
-
-    els.titleSelect.innerHTML = `<option value="">なし</option>` +
-        unlocked.map((t) =>
-            `<option value="${t.id}">${t.label}</option>`
-        ).join("");
-
-    els.titleSelect.value = player.title || "";
+    selectedTitleId = player.title || "";
+    renderTitleOptions(player);
+    updateTitleDescription();
 
     els.titleEditBox.classList.add("show");
 
@@ -362,11 +412,11 @@ async function saveTitleEdit() {
     const player = getPlayerData();
     if (!player) return;
 
-    player.title = els.titleSelect.value;
+    player.title = selectedTitleId;
 
     await saveGame();
 
-    els.titleDisplay.innerText = getTitleLabel(player.title);
+    els.titleDisplay.innerHTML = getTitleDisplayHtml(player.title);
     els.titleEditBox.classList.remove("show");
 
 }
