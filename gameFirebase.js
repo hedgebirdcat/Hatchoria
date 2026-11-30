@@ -216,7 +216,9 @@ export async function saveAll({
     previousWeeklyPeriodKey,
     previousWeeklyCoins,
     previousWeeklyExp,
-    previousWeeklyLevels
+    previousWeeklyLevels,
+    friendRankingTopTitleUnlocked,
+    overallRankingTopTitleUnlocked
 
 }) {
 
@@ -253,6 +255,8 @@ export async function saveAll({
     if (previousWeeklyCoins !== undefined) data.previousWeeklyCoins = previousWeeklyCoins;
     if (previousWeeklyExp !== undefined) data.previousWeeklyExp = previousWeeklyExp;
     if (previousWeeklyLevels !== undefined) data.previousWeeklyLevels = previousWeeklyLevels;
+    if (friendRankingTopTitleUnlocked !== undefined) data.friendRankingTopTitleUnlocked = friendRankingTopTitleUnlocked;
+    if (overallRankingTopTitleUnlocked !== undefined) data.overallRankingTopTitleUnlocked = overallRankingTopTitleUnlocked;
 
     await savePlayerData(data);
 

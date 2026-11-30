@@ -58,7 +58,9 @@ const TITLES = [
     { id: "apprentice", label: "見習い調教師",       minLevel: 10 },
     { id: "skilled",    label: "一人前の調教師",     minLevel: 30 },
     { id: "veteran",    label: "熟練の調教師",       minLevel: 50 },
-    { id: "legend",     label: "伝説の調教師",       minLevel: 80 }
+    { id: "legend",     label: "伝説の調教師",       minLevel: 80 },
+    { id: "friendTop",  label: "フレンドランキング1位", minLevel: 0 },
+    { id: "overallTop", label: "総合ランキング1位",     minLevel: 0 }
 ];
 
 function getTitleLabel(id) {
@@ -70,7 +72,11 @@ function getTitleLabel(id) {
 const TITLE_IMAGES = {
     beginner: "assets/images/syougou-HatchOria.png",
     apprentice: "assets/images/syougou-minarai.png",
-    skilled: "assets/images/syougou-itininmae.png"
+    skilled: "assets/images/syougou-itininmae.png",
+    veteran: "assets/images/syougou-zyukuren.png",
+    legend: "assets/images/syougou-densetsu.png",
+    friendTop: "assets/images/syougou-friendtop.png",
+    overallTop: "assets/images/syougou-zensekaisimeitehai.png"
 };
 
 function getTitleDisplayHtml(id) {

@@ -26,11 +26,14 @@ const TITLES = [
     { id: "apprentice", label: "見習い調教師",       minLevel: 10 },
     { id: "skilled",    label: "一人前の調教師",     minLevel: 30 },
     { id: "veteran",    label: "熟練の調教師",       minLevel: 50 },
-    { id: "legend",     label: "伝説の調教師",       minLevel: 80 }
+    { id: "legend",     label: "伝説の調教師",       minLevel: 80 },
+    { id: "friendTop",  label: "フレンドランキング1位", minLevel: 0, unlockKey: "friendRankingTopTitleUnlocked" },
+    { id: "overallTop", label: "総合ランキング1位",     minLevel: 0, unlockKey: "overallRankingTopTitleUnlocked" }
 ];
 
-function getUnlockedTitles(level) {
-    return TITLES.filter((t) => level >= t.minLevel);
+function isTitleUnlocked(title, player) {
+    if (title.unlockKey) return player?.[title.unlockKey] === true;
+    return Number(player?.level) >= title.minLevel;
 }
 
 function getTitleLabel(id) {
@@ -41,7 +44,11 @@ function getTitleLabel(id) {
 const TITLE_IMAGES = {
     beginner: "assets/images/syougou-HatchOria.png",
     apprentice: "assets/images/syougou-minarai.png",
-    skilled: "assets/images/syougou-itininmae.png"
+    skilled: "assets/images/syougou-itininmae.png",
+    veteran: "assets/images/syougou-zyukuren.png",
+    legend: "assets/images/syougou-densetsu.png",
+    friendTop: "assets/images/syougou-friendtop.png",
+    overallTop: "assets/images/syougou-zensekaisimeitehai.png"
 };
 
 function getTitleDisplayHtml(id) {
@@ -60,6 +67,8 @@ function getTitleImageSrc(id) {
 
 function getTitleDescription(title) {
     if (!title) return "称号を付けずにプレイします。";
+    if (title.id === "friendTop") return "フレンドランキング1位になることで獲得できます。";
+    if (title.id === "overallTop") return "総合ランキング1位になることで獲得できます。";
     return `モンスターレベル${title.minLevel}達成で解放される称号です。`;
 }
 
@@ -74,14 +83,16 @@ function renderTitleOptions(player) {
 
     const options = [{ id: "", label: "称号なし", minLevel: 0 }, ...TITLES];
     els.titleOptions.innerHTML = options.map((title) => {
-        const isLocked = title.id && player.level < title.minLevel;
+        const isLocked = title.id && !isTitleUnlocked(title, player);
         const imageSrc = getTitleImageSrc(title.id);
         const selected = title.id === selectedTitleId;
         const lockedClass = isLocked ? " locked" : "";
         const selectedClass = selected ? " selected" : "";
         const lockMark = isLocked ? `<span class="title-option-lock" aria-label="未解放">🔒</span>` : "";
-        const visual = imageSrc
-            ? `<img class="title-option-image" src="${imageSrc}" alt="${title.label}">`
+        const visual = imageSrc && isLocked
+            ? `<div class="title-option-shadow"><img class="title-option-image" src="${imageSrc}" alt="未入手の称号"><span>?</span></div>`
+            : imageSrc
+                ? `<img class="title-option-image" src="${imageSrc}" alt="${title.label}">`
             : `<div class="title-option-text">${title.label}</div>`;
         return `<button type="button" class="title-option-card${lockedClass}${selectedClass}" data-title-id="${title.id}" data-locked="${Boolean(isLocked)}">
             ${visual}${lockMark}<div class="title-option-name">${title.label}</div>
@@ -93,7 +104,7 @@ function renderTitleOptions(player) {
             if (button.dataset.locked === "true") {
                 const lockedTitle = TITLES.find((item) => item.id === button.dataset.titleId);
                 els.titleDescription.innerText = lockedTitle
-                    ? `モンスターレベル${lockedTitle.minLevel}に到達すると解放されます。`
+                    ? getTitleDescription(lockedTitle)
                     : "この称号はまだ選択できません。";
                 return;
             }

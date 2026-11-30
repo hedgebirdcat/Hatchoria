@@ -114,7 +114,12 @@ async function createWeeklyFriendReward() {
         const snapshot = await transaction.get(userRef);
         if (!snapshot.exists()) return;
         const data = snapshot.data();
-        if (data.weeklyFriendRewardPeriod === periodKey) return;
+        if (data.weeklyFriendRewardPeriod === periodKey) {
+            if (rank === 1 && data.friendRankingTopTitleUnlocked !== true) {
+                transaction.update(userRef, { friendRankingTopTitleUnlocked: true });
+            }
+            return;
+        }
 
         const gifts = Array.isArray(data.pendingGifts) ? data.pendingGifts : [];
         const giftId = `friend-ranking-${periodKey}`;
@@ -131,7 +136,8 @@ async function createWeeklyFriendReward() {
 
         transaction.update(userRef, {
             pendingGifts: gifts,
-            weeklyFriendRewardPeriod: periodKey
+            weeklyFriendRewardPeriod: periodKey,
+            friendRankingTopTitleUnlocked: data.friendRankingTopTitleUnlocked === true || rank === 1
         });
     });
 }
@@ -152,7 +158,12 @@ async function createWeeklyOverallReward() {
         const snapshot = await transaction.get(userRef);
         if (!snapshot.exists()) return;
         const data = snapshot.data();
-        if (data.overallRankingRewardPeriod === periodKey) return;
+        if (data.overallRankingRewardPeriod === periodKey) {
+            if (rank === 1 && data.overallRankingTopTitleUnlocked !== true) {
+                transaction.update(userRef, { overallRankingTopTitleUnlocked: true });
+            }
+            return;
+        }
 
         const gifts = Array.isArray(data.pendingGifts) ? data.pendingGifts : [];
         const giftId = `overall-ranking-${periodKey}`;
@@ -169,7 +180,8 @@ async function createWeeklyOverallReward() {
 
         transaction.update(userRef, {
             pendingGifts: gifts,
-            overallRankingRewardPeriod: periodKey
+            overallRankingRewardPeriod: periodKey,
+            overallRankingTopTitleUnlocked: data.overallRankingTopTitleUnlocked === true || rank === 1
         });
     });
 }

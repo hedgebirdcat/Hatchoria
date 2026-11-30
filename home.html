@@ -384,6 +384,9 @@
         .title-option-card.selected { border-color: #e91e63; background: #fce4ec; box-shadow: 0 0 0 2px rgba(233,30,99,.16); }
         .title-option-card.locked { cursor: not-allowed; opacity: .48; filter: grayscale(.5); }
         .title-option-image { display: block; width: 100%; height: 42px; object-fit: contain; }
+        .title-option-shadow { position: relative; width: 100%; height: 42px; }
+        .title-option-shadow .title-option-image { opacity: .22; filter: brightness(0) saturate(0); }
+        .title-option-shadow span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #455a64; font-size: 25px; font-weight: 900; text-shadow: 0 1px 2px rgba(255,255,255,.8); }
         .title-option-text { display: flex; height: 42px; align-items: center; justify-content: center; color: #455a64; font-size: 12px; font-weight: 900; text-align: center; }
         .title-option-name { margin-top: 4px; color: #455a64; font-size: 10px; font-weight: bold; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .title-option-lock { position: absolute; top: 4px; right: 5px; font-size: 12px; }
@@ -2956,14 +2959,14 @@
         window.onload = () => { updateDisplay(); };
     </script>
     <script type="module" src="screenNav.js?v=6"></script>
-    <script type="module" src="ranking.js?v=9"></script>
+    <script type="module" src="ranking.js?v=10"></script>
     <script type="module" src="game.js?v=5"></script>
     <script type="module" src="gacha.js?v=2"></script>
     <script type="module" src="equipment.js?v=3"></script>
     <script type="module" src="storage.js?v=2"></script>
-    <script type="module" src="profile.js?v=7"></script>
-    <script type="module" src="gift.js?v=4"></script>
-    <script type="module" src="friends.js?v=3"></script>
+    <script type="module" src="profile.js?v=8"></script>
+    <script type="module" src="gift.js?v=5"></script>
+    <script type="module" src="friends.js?v=4"></script>
     <script type="module" src="match.js?v=2"></script>
 </body>
 </html>

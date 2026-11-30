@@ -27,13 +27,19 @@ const TITLES = {
     apprentice: "見習い調教師",
     skilled: "一人前の調教師",
     veteran: "熟練の調教師",
-    legend: "伝説の調教師"
+    legend: "伝説の調教師",
+    friendTop: "フレンドランキング1位",
+    overallTop: "総合ランキング1位"
 };
 
 const TITLE_IMAGES = {
     beginner: "assets/images/syougou-HatchOria.png",
     apprentice: "assets/images/syougou-minarai.png",
-    skilled: "assets/images/syougou-itininmae.png"
+    skilled: "assets/images/syougou-itininmae.png",
+    veteran: "assets/images/syougou-zyukuren.png",
+    legend: "assets/images/syougou-densetsu.png",
+    friendTop: "assets/images/syougou-friendtop.png",
+    overallTop: "assets/images/syougou-zensekaisimeitehai.png"
 };
 
 const JAPAN_TIME_ZONE = "Asia/Tokyo";
