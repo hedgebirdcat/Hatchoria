@@ -83,6 +83,7 @@ function drawGacha() {
 
     player.coins -= GACHA_COST;
     updateCoinDisplay();
+    window.HatchoriaMissions?.record("gachaDraw", 1);
     saveGame();
 
     els.drawBtn.style.display = "none";

@@ -527,6 +527,8 @@ function handleCorrect() {
     combo++;
     player.combo = combo;
     correctAnswersCount++;
+    window.HatchoriaMissions?.record("adventureCorrect", 1);
+    window.HatchoriaMissions?.record("adventureStreak", combo);
 
     const bonus = getEquippedBonus(player);
 
@@ -564,10 +566,12 @@ function handleCorrect() {
     // レベルアップ判定(コインにも装備ボーナスを適用)
     const levelupCoinReward = Math.round(LEVELUP_COIN_REWARD * (1 + bonus.coinBonus));
 
+    let levelUps = 0;
     while (player.exp >= player.goal) {
 
         player.exp -= player.goal;
         player.level++;
+        levelUps++;
         player.goal += 10;
         player.coins += levelupCoinReward;
         player.weeklyCoins += levelupCoinReward;
@@ -575,6 +579,8 @@ function handleCorrect() {
         roundCoinsEarned += levelupCoinReward;
 
     }
+
+    if (levelUps > 0) window.HatchoriaMissions?.record("levelUp", levelUps);
 
 }
 

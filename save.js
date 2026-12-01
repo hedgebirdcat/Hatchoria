@@ -8,7 +8,7 @@ import {
     loadPlayerData,
     saveAll,
     claimLoginBonus
-} from "./gameFirebase.js?v=2";
+} from "./gameFirebase.js?v=3";
 
 export { claimLoginBonus };
 

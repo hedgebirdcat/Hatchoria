@@ -57,6 +57,7 @@ let isLeavingMatch = false;
 // 相手切断通知を同じ対戦で二重表示しないためのフラグ
 let disconnectHandled = false;
 let disconnectHomeTimer = null;
+const missionRecordedMatchIds = new Set();
 
 // このIDの対戦では、もうカウントダウンを表示し終えたか
 let countdownShownFor = null;
@@ -811,6 +812,11 @@ function showMatchResult(match, iAmInviter, opponentName) {
 
     const myProgress = iAmInviter ? match.inviterProgress : match.opponentProgress;
     const opponentProgress = iAmInviter ? match.opponentProgress : match.inviterProgress;
+
+    if (!missionRecordedMatchIds.has(match.id)) {
+        missionRecordedMatchIds.add(match.id);
+        window.HatchoriaMissions?.record("friendMatch", 1);
+    }
 
     let title = "引き分け";
 

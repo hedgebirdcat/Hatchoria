@@ -27,7 +27,8 @@ const SCREENS = {
     match:         document.getElementById("match-screen"),
     matchGame:     document.getElementById("match-game-screen"),
     ranking:       document.getElementById("ranking-screen"),
-    dailyBonus:   document.getElementById("daily-login-bonus-screen")
+    dailyBonus:   document.getElementById("daily-login-bonus-screen"),
+    missions:      document.getElementById("missions-screen")
 };
 
 let currentScreen = "home";
@@ -120,6 +121,17 @@ document.getElementById("gacha-back-btn")
 // デイリーログインボーナス画面 → ホーム
 document.getElementById("daily-login-bonus-back-btn")
     ?.addEventListener("click", goHome);
+
+// ミッション画面 → ホーム
+document.getElementById("missions-back-btn")
+    ?.addEventListener("click", goHome);
+
+// ホーム → ミッション画面
+document.getElementById("home-missions-btn")
+    ?.addEventListener("click", () => {
+        showScreen("missions");
+        window.dispatchEvent(new Event("hatchoria:enterMissions"));
+    });
 
 // フレンドプロフィール画面 → ホームに戻る
 document.getElementById("friend-profile-back-btn")
