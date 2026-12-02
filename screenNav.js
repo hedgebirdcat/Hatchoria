@@ -102,6 +102,13 @@ document.getElementById("home-gacha-btn")
 
     });
 
+// ホーム → ショップ画面
+document.getElementById("home-shop-btn")
+    ?.addEventListener("click", () => {
+        showScreen("shop");
+        window.dispatchEvent(new Event("hatchoria:enterShop"));
+    });
+
 // ホーム → ランキング画面
 const rankingDiamond = document.getElementById("home-ranking-diamond");
 rankingDiamond?.addEventListener("click", () => showScreen("ranking"));
