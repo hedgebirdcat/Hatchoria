@@ -88,7 +88,7 @@ function dexRenderGrid() {
         const owned = ownedIds.has(monster.id);
         const stage = monster.id === ownedMonster ? currentStage : 1;
         return `
-            <button class="dex-monster-card ${owned ? "owned" : "unowned"}" type="button" data-dex-monster="${monster.id}" aria-label="${owned ? monster.name : "未入手のモンスター"}" style="--dex-accent:${monster.color}">
+            <button class="dex-monster-card ${owned ? "owned" : "unowned"} ${monster.id === ownedMonster ? "current" : ""}" type="button" data-dex-monster="${monster.id}" aria-label="${owned ? monster.name : "未入手のモンスター"}" style="--dex-accent:${monster.color}">
                 <span class="dex-card-rank">${monster.id === ownedMonster ? "使用中" : owned ? "所持" : "?"}</span>
                 <span class="dex-card-image-wrap">
                     ${dexMonsterImage(monster.id, stage, !owned)}
@@ -222,14 +222,14 @@ function openDexMonster(monsterId) {
         return;
     }
 
-    if (player.monster !== monsterId) {
-        player.monster = monsterId;
-        player.monsterLevel = Number((player.ownedMonsters || []).find((item) => item.id === monsterId)?.level) || 1;
-        saveGame();
-        window.dispatchEvent(new Event("hatchoria:playerReady"));
-    }
     dexSelectedMonster = monsterId;
     dexSelectedStage = dexStageForLevel(player.level);
+    const buddyButton = document.getElementById("monster-dex-buddy-btn");
+    if (buddyButton) {
+        const isCurrent = player.monster === monsterId;
+        buddyButton.textContent = isCurrent ? "使用中" : "バディにする";
+        buddyButton.disabled = isCurrent;
+    }
     dexRenderStageButtons();
     dexRenderPreview(dexSelectedMonster, dexSelectedStage);
     document.getElementById("monster-dex-modal")?.classList.add("show");
@@ -274,6 +274,16 @@ function initMonsterDex() {
         dexRenderPreview(dexSelectedMonster, dexSelectedStage);
     });
     document.getElementById("monster-dex-character-mission-btn")?.addEventListener("click", () => openCharacterMissions(dexSelectedMonster));
+    document.getElementById("monster-dex-buddy-btn")?.addEventListener("click", () => {
+        const player = getPlayerData();
+        if (!player || !dexSelectedMonster) return;
+        player.monster = dexSelectedMonster;
+        player.monsterLevel = Number((player.ownedMonsters || []).find((item) => item.id === dexSelectedMonster)?.level) || 1;
+        saveGame();
+        refreshMonsterDex();
+        window.dispatchEvent(new Event("hatchoria:playerReady"));
+        dexRenderPreview(dexSelectedMonster, dexSelectedStage);
+    });
     document.getElementById("character-mission-list")?.addEventListener("click", (event) => {
         const button = event.target.closest("[data-character-mission-id]");
         if (button) claimCharacterMission(button.dataset.characterMissionId);

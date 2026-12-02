@@ -1284,6 +1284,8 @@
             transition: transform .2s, box-shadow .2s;
         }
         .dex-monster-card:hover { transform: translateY(-3px); box-shadow: 0 9px 18px rgba(0,0,0,.36); }
+        .dex-monster-card.current { border-color: #ff5252; box-shadow: 0 0 8px #ff5252, 0 0 20px rgba(255,82,82,.8), 0 6px 14px rgba(0,0,0,.25); animation: dexBuddyGlow 1.7s ease-in-out infinite alternate; }
+        @keyframes dexBuddyGlow { from { box-shadow: 0 0 7px #ff5252, 0 0 14px rgba(255,82,82,.5); } to { box-shadow: 0 0 12px #ff1744, 0 0 28px rgba(255,23,68,.9); } }
         .dex-monster-card.unowned { border-color: #78909c; background: linear-gradient(160deg, #56616a, #252a2d); }
         .dex-card-rank { position: absolute; top: 3px; right: 6px; z-index: 3; color: #ff5252; font-size: 18px; text-shadow: 0 1px 2px #111; }
         .dex-card-image-wrap {
@@ -1862,6 +1864,8 @@
         #character-gacha-result { min-height: 32px; margin-top: 8px; }
         .character-gacha-flash { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: popIn .45s ease-out; }
         .character-gacha-icon { font-size: 64px; filter: drop-shadow(0 0 12px var(--character-color)); }
+        .character-gacha-egg { width: 125px; height: 125px; object-fit: contain; filter: drop-shadow(0 0 12px var(--character-color)); animation: eggReveal .55s ease-out; }
+        @keyframes eggReveal { from { transform: scale(.45) rotate(-12deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
         .character-gacha-flash small { font-size: 12px; }
 
         .nyanko-black-box {
@@ -2871,6 +2875,7 @@
             <div class="monster-dex-preview-panel">
                 <div id="monster-dex-preview"></div>
                 <div id="monster-dex-preview-note" class="monster-dex-preview-note"></div>
+                <button id="monster-dex-buddy-btn" class="primary-btn" type="button">バディにする</button>
                 <button id="monster-dex-close-btn" class="secondary-btn" type="button">閉じる</button>
             </div>
         </div>
@@ -3443,10 +3448,10 @@
     </script>
     <script type="module" src="screenNav.js?v=8"></script>
     <script type="module" src="missions.js?v=4"></script>
-    <script type="module" src="dex.js?v=4"></script>
+    <script type="module" src="dex.js?v=5"></script>
     <script type="module" src="ranking.js?v=10"></script>
     <script type="module" src="game.js?v=7"></script>
-    <script type="module" src="gacha.js?v=5"></script>
+    <script type="module" src="gacha.js?v=6"></script>
     <script type="module" src="equipment.js?v=3"></script>
     <script type="module" src="storage.js?v=2"></script>
     <script type="module" src="profile.js?v=9"></script>

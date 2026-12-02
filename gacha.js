@@ -83,7 +83,7 @@ function drawCharacterGacha() {
     const alreadyOwned = owned.some((m) => m.id === result.id);
     if (!alreadyOwned) owned.push({ id: result.id, level: 1, egg: true });
     els.characterDrawBtn.disabled = true;
-    els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><div class="character-gacha-icon">🥚</div><strong>${result.icon} ${result.name}</strong><small>レベル1・卵の状態で獲得！${alreadyOwned ? "（所持済み）" : ""}</small></div>`;
+    els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><img class="character-gacha-egg" src="assets/images/${result.id}_1.png" alt="${result.name}の卵"><strong>${result.icon} ${result.name}</strong><small>レベル1・卵の状態で獲得！${alreadyOwned ? "（所持済み）" : ""}</small></div>`;
     els.characterBanner.classList.add("is-drawing");
     setTimeout(() => els.characterBanner.classList.remove("is-drawing"), 900);
     window.playFireworks?.(); updateCoinDisplay(); saveGame(); window.HatchoriaDex?.refresh();
