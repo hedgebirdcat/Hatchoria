@@ -29,7 +29,10 @@ const TITLES = {
     veteran: "熟練の調教師",
     legend: "伝説の調教師",
     friendTop: "フレンドランキング1位",
-    overallTop: "総合ランキング1位"
+    overallTop: "総合ランキング1位",
+    leafCharacter100: "雑草魂の持ち主",
+    fireCharacter100: "火力の先へ",
+    waterCharacter100: "水に流せない実力"
 };
 
 const TITLE_IMAGES = {
@@ -39,7 +42,10 @@ const TITLE_IMAGES = {
     veteran: "assets/images/syougou-zyukuren.png",
     legend: "assets/images/syougou-densetsu.png",
     friendTop: "assets/images/syougou-friendtop.png",
-    overallTop: "assets/images/syougou-zensekaisimeitehai.png"
+    overallTop: "assets/images/syougou-zensekaisimeitehai.png",
+    leafCharacter100: "assets/images/syougou-reef-1.png",
+    fireCharacter100: "assets/images/syougou-fire-1.png",
+    waterCharacter100: "assets/images/syougou-water-1.png"
 };
 
 const JAPAN_TIME_ZONE = "Asia/Tokyo";
@@ -91,7 +97,12 @@ function escapeHtml(value) {
 }
 
 function renderRankingTitle(titleId, titleLabel) {
-    const imageSrc = TITLE_IMAGES[titleId];
+    const normalizedTitleId = TITLE_IMAGES[titleId]
+        ? titleId
+        : Object.entries(TITLES).find(([, label]) => label === titleId)?.[0]
+            || Object.entries(TITLES).find(([, label]) => label === titleLabel)?.[0]
+            || titleId;
+    const imageSrc = TITLE_IMAGES[normalizedTitleId];
     if (imageSrc) {
         return `<img class="ranking-title-image" src="${imageSrc}" alt="${escapeHtml(titleLabel)}" title="${escapeHtml(titleLabel)}">`;
     }
@@ -128,12 +139,15 @@ function renderRows(scope, users, metric) {
             </li>`;
         }
 
-        const title = TITLES[user.title] || user.title || "称号なし";
+        const titleId = Object.prototype.hasOwnProperty.call(TITLES, user.title)
+            ? user.title
+            : Object.entries(TITLES).find(([, label]) => label === user.title)?.[0] || user.title;
+        const title = TITLES[titleId] || user.title || "称号なし";
         const value = Number(user[METRICS[metric].field]) || 0;
         return `<li class="ranking-row rank-${rank}">
             <span class="ranking-rank">${rank}</span>
             <button type="button" class="ranking-name ranking-name-button" data-ranking-uid="${escapeHtml(user.uid)}" data-ranking-name="${escapeHtml(user.accountName || "名前未設定")}">${escapeHtml(user.accountName || "名前未設定")}</button>
-            <span class="ranking-title">${renderRankingTitle(user.title, title)}</span>
+            <span class="ranking-title">${renderRankingTitle(titleId, title)}</span>
             <span class="ranking-value">${value.toLocaleString()} ${METRICS[metric].unit}</span>
         </li>`;
     });

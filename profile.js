@@ -444,6 +444,7 @@ async function saveTitleEdit() {
 
     els.titleDisplay.innerHTML = getTitleDisplayHtml(player.title);
     els.titleEditBox.classList.remove("show");
+    window.dispatchEvent(new Event("hatchoria:playerReady"));
 
 }
 
