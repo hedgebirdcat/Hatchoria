@@ -28,11 +28,15 @@ const TITLES = [
     { id: "veteran",    label: "熟練の調教師",       minLevel: 50 },
     { id: "legend",     label: "伝説の調教師",       minLevel: 80 },
     { id: "friendTop",  label: "フレンドランキング1位", minLevel: 0, unlockKey: "friendRankingTopTitleUnlocked" },
-    { id: "overallTop", label: "総合ランキング1位",     minLevel: 0, unlockKey: "overallRankingTopTitleUnlocked" }
+    { id: "overallTop", label: "総合ランキング1位",     minLevel: 0, unlockKey: "overallRankingTopTitleUnlocked" },
+    { id: "leafCharacter100",  label: "雑草魂の持ち主",       minLevel: 0, characterId: "leaf" },
+    { id: "fireCharacter100",  label: "火力の先へ",           minLevel: 0, characterId: "fire" },
+    { id: "waterCharacter100", label: "水に流せない実力",     minLevel: 0, characterId: "water" }
 ];
 
 function isTitleUnlocked(title, player) {
     if (title.unlockKey) return player?.[title.unlockKey] === true;
+    if (title.characterId) return player?.missions?.characterTitles?.[title.id] === true;
     return Number(player?.level) >= title.minLevel;
 }
 
@@ -48,7 +52,10 @@ const TITLE_IMAGES = {
     veteran: "assets/images/syougou-zyukuren.png",
     legend: "assets/images/syougou-densetsu.png",
     friendTop: "assets/images/syougou-friendtop.png",
-    overallTop: "assets/images/syougou-zensekaisimeitehai.png"
+    overallTop: "assets/images/syougou-zensekaisimeitehai.png",
+    leafCharacter100: "assets/images/syougou-reef-1.png",
+    fireCharacter100: "assets/images/syougou-fire-1.png",
+    waterCharacter100: "assets/images/syougou-water-1.png"
 };
 
 function getTitleDisplayHtml(id) {
@@ -69,6 +76,7 @@ function getTitleDescription(title) {
     if (!title) return "称号を付けずにプレイします。";
     if (title.id === "friendTop") return "フレンドランキング1位になることで獲得できます。";
     if (title.id === "overallTop") return "総合ランキング1位になることで獲得できます。";
+    if (title.characterId) return `${title.characterId === "leaf" ? "草" : title.characterId === "fire" ? "火" : "水"}属性モンスターをレベル100にすると獲得できます。`;
     return `モンスターレベル${title.minLevel}達成で解放される称号です。`;
 }
 
@@ -109,6 +117,13 @@ function renderTitleOptions(player) {
                 return;
             }
             selectedTitleId = button.dataset.titleId || "";
+            const player = getPlayerData();
+            const newTitleId = player?.missions?.newTitleNotice;
+            if (newTitleId && newTitleId === selectedTitleId) {
+                delete player.missions.newTitleNotice;
+                saveGame().catch((error) => console.error("称号通知の保存に失敗しました。", error));
+                window.dispatchEvent(new Event("hatchoria:titleNoticeCleared"));
+            }
             els.titleOptions.querySelectorAll(".title-option-card").forEach((option) => {
                 option.classList.toggle("selected", option.dataset.titleId === selectedTitleId);
             });

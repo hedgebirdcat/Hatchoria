@@ -21,6 +21,12 @@ const CHARACTER_MISSIONS = [
     { id: "character-level-100", level: 100, label: "レベル100にする", reward: 1000, titlePending: true }
 ];
 
+const CHARACTER_TITLE_IDS = {
+    leaf: "leafCharacter100",
+    fire: "fireCharacter100",
+    water: "waterCharacter100"
+};
+
 let dexSelectedMonster = null;
 let dexSelectedStage = 1;
 let characterMissionMonster = null;
@@ -176,6 +182,16 @@ async function claimCharacterMission(missionId) {
     if (state.claimed[mission.id] === true) return;
     state.claimed[mission.id] = true;
     player.coins = (Number(player.coins) || 0) + mission.reward;
+    if (mission.titlePending) {
+        const titleId = CHARACTER_TITLE_IDS[characterMissionMonster];
+        if (titleId) {
+            if (!player.missions.characterTitles || typeof player.missions.characterTitles !== "object") {
+                player.missions.characterTitles = {};
+            }
+            player.missions.characterTitles[titleId] = true;
+            player.missions.newTitleNotice = titleId;
+        }
+    }
     await saveGame();
     renderCharacterMissions();
     window.dispatchEvent(new Event("hatchoria:playerReady"));
