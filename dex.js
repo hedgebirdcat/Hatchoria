@@ -40,8 +40,13 @@ function dexStageForLevel(level) {
     return 1;
 }
 
-function dexStageUnlocked(stage, player) {
-    return (Number(player?.level) || 1) >= DEX_STAGE_REQUIREMENTS[stage - 1];
+function dexCharacterData(player, monsterId) {
+    return (player?.ownedMonsters || []).find((item) => item.id === monsterId) || { id: monsterId, level: monsterId === player?.monster ? player?.level : 1, exp: 0, goal: 50 };
+}
+
+function dexStageUnlocked(stage, player, monsterId = null) {
+    const level = monsterId ? dexCharacterData(player, monsterId).level : player?.level;
+    return (Number(level) || 1) >= DEX_STAGE_REQUIREMENTS[stage - 1];
 }
 
 function dexImageSrc(monsterId, stage) {
@@ -76,26 +81,26 @@ function dexRenderGrid() {
     if (!Array.isArray(player.ownedMonsters)) player.ownedMonsters = [{ id: ownedMonster, level: Number(player.level) || 1 }];
     if (!player.ownedMonsters.some((item) => item.id === ownedMonster)) player.ownedMonsters.unshift({ id: ownedMonster, level: Number(player.level) || 1 });
     const ownedIds = new Set(player.ownedMonsters.map((item) => item.id));
-    const currentStage = dexStageForLevel(player.level);
+    const currentStage = dexStageForLevel(dexCharacterData(player, ownedMonster).level);
     const ordered = [
         ...DEX_MONSTERS.filter((monster) => monster.id === ownedMonster),
         ...DEX_MONSTERS.filter((monster) => monster.id !== ownedMonster && ownedIds.has(monster.id)),
         ...DEX_MONSTERS.filter((monster) => monster.id !== ownedMonster && !ownedIds.has(monster.id))
     ];
-    if (count) count.textContent = `所持キャラクター ${ownedIds.size} / ${DEX_MONSTERS.length}`;
+    if (count) count.textContent = `キャラクター ${ownedIds.size} / ${DEX_MONSTERS.length}`;
 
     list.innerHTML = ordered.map((monster, index) => {
         const owned = ownedIds.has(monster.id);
-        const stage = monster.id === ownedMonster ? currentStage : 1;
+        const character = dexCharacterData(player, monster.id);
+        const stage = dexStageForLevel(character.level);
         return `
             <button class="dex-monster-card ${owned ? "owned" : "unowned"} ${monster.id === ownedMonster ? "current" : ""}" type="button" data-dex-monster="${monster.id}" aria-label="${owned ? monster.name : "未入手のモンスター"}" style="--dex-accent:${monster.color}">
-                <span class="dex-card-rank">${monster.id === ownedMonster ? "使用中" : owned ? "所持" : "?"}</span>
                 <span class="dex-card-image-wrap">
                     ${dexMonsterImage(monster.id, stage, !owned)}
                     ${!owned ? '<span class="dex-question-mark">?</span>' : ''}
                 </span>
                 <span class="dex-card-name">${owned ? `${monster.icon} ${monster.name}` : "？？？"}</span>
-                <span class="dex-card-stage">${monster.id === ownedMonster ? `現在：第${stage}形態` : owned ? "卵・レベル1" : "未入手"}</span>
+                <span class="dex-card-stage">${owned ? `Lv.${character.level}` : "未入手"}</span>
             </button>`;
     }).join("");
 }
@@ -107,13 +112,13 @@ function dexRenderPreview(monsterId, stage) {
     const monster = dexMonsterById(monsterId);
     if (!preview || !note || !player) return;
 
-    const unlocked = dexStageUnlocked(stage, player);
+    const unlocked = dexStageUnlocked(stage, player, monsterId);
     preview.innerHTML = unlocked
         ? `${dexMonsterImage(monsterId, stage)}<div class="dex-preview-title">${monster.icon} ${monster.name}・第${stage}形態</div>`
         : `${dexMonsterImage(monsterId, stage, true)}<div class="dex-preview-lock">🔒</div>`;
 
     note.textContent = unlocked
-        ? (stage === dexStageForLevel(player.level) ? "現在の進化形態" : "解放済みの進化形態")
+        ? (stage === dexStageForLevel(dexCharacterData(player, monsterId).level) ? "現在の進化形態" : "解放済みの進化形態")
         : `Lv.${DEX_STAGE_REQUIREMENTS[stage - 1]}で進化します`;
 }
 
@@ -124,7 +129,7 @@ function dexRenderStageButtons() {
 
     list.innerHTML = DEX_STAGE_REQUIREMENTS.map((requiredLevel, index) => {
         const stage = index + 1;
-        const unlocked = dexStageUnlocked(stage, player);
+        const unlocked = dexStageUnlocked(stage, player, dexSelectedMonster);
         const active = stage === dexSelectedStage;
         return `
             <button type="button" class="dex-stage-btn ${active ? "active" : ""} ${unlocked ? "" : "locked"}" data-dex-stage="${stage}">
@@ -154,7 +159,7 @@ function renderCharacterMissions() {
     const monster = dexMonsterById(characterMissionMonster);
     const state = ensureCharacterMissionState(player, characterMissionMonster);
     title.textContent = `${monster.icon} ${monster.name}のキャラクターミッション`;
-    const level = Number(player.level) || 1;
+    const level = Number(dexCharacterData(player, characterMissionMonster).level) || 1;
 
     list.innerHTML = CHARACTER_MISSIONS.map((mission) => {
         const complete = level >= mission.level;
@@ -180,7 +185,7 @@ async function claimCharacterMission(missionId) {
     const player = getPlayerData();
     if (!player || !characterMissionMonster) return;
     const mission = CHARACTER_MISSIONS.find((item) => item.id === missionId);
-    if (!mission || (Number(player.level) || 1) < mission.level) return;
+    if (!mission || (Number(dexCharacterData(player, characterMissionMonster).level) || 1) < mission.level) return;
 
     const state = ensureCharacterMissionState(player, characterMissionMonster);
     if (state.claimed[mission.id] === true) return;
@@ -223,11 +228,11 @@ function openDexMonster(monsterId) {
     }
 
     dexSelectedMonster = monsterId;
-    dexSelectedStage = dexStageForLevel(player.level);
+    dexSelectedStage = dexStageForLevel(dexCharacterData(player, monsterId).level);
     const buddyButton = document.getElementById("monster-dex-buddy-btn");
     if (buddyButton) {
         const isCurrent = player.monster === monsterId;
-        buddyButton.textContent = isCurrent ? "使用中" : "バディにする";
+        buddyButton.textContent = isCurrent ? "バディ中" : "バディにする";
         buddyButton.disabled = isCurrent;
     }
     dexRenderStageButtons();
@@ -277,12 +282,20 @@ function initMonsterDex() {
     document.getElementById("monster-dex-buddy-btn")?.addEventListener("click", () => {
         const player = getPlayerData();
         if (!player || !dexSelectedMonster) return;
+        const current = (player.ownedMonsters || []).find((item) => item.id === player.monster);
+        const next = (player.ownedMonsters || []).find((item) => item.id === dexSelectedMonster);
+        if (current) { current.level = Number(player.level) || current.level || 1; current.exp = Number(player.exp) || 0; current.goal = Number(player.goal) || 50; }
         player.monster = dexSelectedMonster;
-        player.monsterLevel = Number((player.ownedMonsters || []).find((item) => item.id === dexSelectedMonster)?.level) || 1;
+        player.level = Number(next?.level) || 1;
+        player.exp = Number(next?.exp) || 0;
+        player.goal = Number(next?.goal) || 50;
+        player.monsterLevel = player.level;
         saveGame();
         refreshMonsterDex();
         window.dispatchEvent(new Event("hatchoria:playerReady"));
         dexRenderPreview(dexSelectedMonster, dexSelectedStage);
+        const button = document.getElementById("monster-dex-buddy-btn");
+        if (button) { button.textContent = "バディ中"; button.disabled = true; }
     });
     document.getElementById("character-mission-list")?.addEventListener("click", (event) => {
         const button = event.target.closest("[data-character-mission-id]");

@@ -46,6 +46,16 @@ const DEFAULT_GOAL = 50;        // 初期の必要XP(Firestoreに未設定の場
 const DEFAULT_MONSTER = "leaf"; // モンスター種類が未設定の場合のデフォルト
 const QUESTIONS_PER_ROUND = 10; // 1ラウンドの出題数
 
+function syncCurrentCharacterProgress() {
+    if (!player || !Array.isArray(player.ownedMonsters)) return;
+    const current = player.ownedMonsters.find((item) => item.id === player.monster);
+    if (current) {
+        current.level = Number(player.level) || 1;
+        current.exp = Number(player.exp) || 0;
+        current.goal = Number(player.goal) || DEFAULT_GOAL;
+    }
+}
+
 // レベルに応じた進化段階(home.jsのupdateMonster()と同じ基準)
 function getMonsterStage(level) {
 
@@ -265,9 +275,21 @@ window.addEventListener("DOMContentLoaded", () => {
             }
 
             if (!Array.isArray(player.ownedMonsters)) {
-                player.ownedMonsters = [{ id: player.monster, level: Number(player.level) || 1 }];
+                player.ownedMonsters = [{ id: player.monster, level: Number(player.level) || 1, exp: Number(player.exp) || 0, goal: Number(player.goal) || DEFAULT_GOAL }];
             } else if (!player.ownedMonsters.some((item) => item.id === player.monster)) {
-                player.ownedMonsters.unshift({ id: player.monster, level: Number(player.level) || 1 });
+                player.ownedMonsters.unshift({ id: player.monster, level: Number(player.level) || 1, exp: Number(player.exp) || 0, goal: Number(player.goal) || DEFAULT_GOAL });
+            }
+            player.ownedMonsters.forEach((item) => {
+                item.level = Math.max(1, Number(item.level) || 1);
+                item.exp = Math.max(0, Number(item.exp) || 0);
+                item.goal = Math.max(10, Number(item.goal) || DEFAULT_GOAL);
+            });
+            const currentCharacter = player.ownedMonsters.find((item) => item.id === player.monster);
+            if (currentCharacter) {
+                player.level = currentCharacter.level;
+                player.exp = currentCharacter.exp;
+                player.goal = currentCharacter.goal;
+                player.monsterLevel = currentCharacter.level;
             }
             if (player.characterTickets === undefined) player.characterTickets = 0;
 
@@ -585,12 +607,12 @@ function handleCorrect() {
         player.weeklyLevels++;
         roundCoinsEarned += levelupCoinReward;
 
-        const currentMonster = (player.ownedMonsters || []).find((item) => item.id === player.monster);
-        if (currentMonster) currentMonster.level = player.level;
+        syncCurrentCharacterProgress();
 
     }
 
     if (levelUps > 0) window.HatchoriaMissions?.record("levelUp", levelUps);
+    syncCurrentCharacterProgress();
     if (levelUps > 0) updateDisplay();
 
 }

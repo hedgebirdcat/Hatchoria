@@ -69,8 +69,8 @@ function keepItem() {
 }
 
 function ensureOwnedMonsters(player) {
-    if (!Array.isArray(player.ownedMonsters)) player.ownedMonsters = [{ id: player.monster || "leaf", level: Number(player.level) || 1 }];
-    if (!player.ownedMonsters.some((m) => m.id === (player.monster || "leaf"))) player.ownedMonsters.unshift({ id: player.monster || "leaf", level: Number(player.level) || 1 });
+    if (!Array.isArray(player.ownedMonsters)) player.ownedMonsters = [{ id: player.monster || "leaf", level: Number(player.level) || 1, exp: Number(player.exp) || 0, goal: Number(player.goal) || 50 }];
+    if (!player.ownedMonsters.some((m) => m.id === (player.monster || "leaf"))) player.ownedMonsters.unshift({ id: player.monster || "leaf", level: Number(player.level) || 1, exp: Number(player.exp) || 0, goal: Number(player.goal) || 50 });
     return player.ownedMonsters;
 }
 function drawCharacterGacha() {
@@ -81,7 +81,7 @@ function drawCharacterGacha() {
     const result = CHARACTER_POOL[Math.floor(Math.random() * CHARACTER_POOL.length)];
     const owned = ensureOwnedMonsters(player);
     const alreadyOwned = owned.some((m) => m.id === result.id);
-    if (!alreadyOwned) owned.push({ id: result.id, level: 1, egg: true });
+    if (!alreadyOwned) owned.push({ id: result.id, level: 1, exp: 0, goal: 50, egg: true });
     els.characterDrawBtn.disabled = true;
     els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><img class="character-gacha-egg" src="assets/images/${result.id}_1.png" alt="${result.name}の卵"><strong>${result.icon} ${result.name}</strong><small>レベル1・卵の状態で獲得！${alreadyOwned ? "（所持済み）" : ""}</small></div>`;
     els.characterBanner.classList.add("is-drawing");
