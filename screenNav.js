@@ -28,7 +28,8 @@ const SCREENS = {
     matchGame:     document.getElementById("match-game-screen"),
     ranking:       document.getElementById("ranking-screen"),
     dailyBonus:   document.getElementById("daily-login-bonus-screen"),
-    missions:      document.getElementById("missions-screen")
+    missions:      document.getElementById("missions-screen"),
+    dex:           document.getElementById("monster-dex-screen")
 };
 
 let currentScreen = "home";
@@ -124,6 +125,10 @@ document.getElementById("daily-login-bonus-back-btn")
 
 // ミッション画面 → ホーム
 document.getElementById("missions-back-btn")
+    ?.addEventListener("click", goHome);
+
+// 図鑑画面 → ホーム
+document.getElementById("monster-dex-back-btn")
     ?.addEventListener("click", goHome);
 
 // ホーム → ミッション画面
