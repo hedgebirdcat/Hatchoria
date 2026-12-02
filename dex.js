@@ -50,21 +50,21 @@ function dexStageUnlocked(stage, player, monsterId = null) {
 }
 
 function dexImageSrc(monsterId, stage) {
-    return `assets/images/${monsterId}_${stage}.png`;
+    return `assets/images/${monsterId}_${stage}.webp`;
 }
 
 function dexLockedImage(monsterId, stage, className = "") {
     return `
         <span class="dex-silhouette ${className}" aria-hidden="true">
-            <img class="dex-shadow-layer" src="${dexImageSrc(monsterId, stage)}" alt="">
-            <img class="dex-pattern-layer" src="${dexImageSrc(monsterId, stage)}" alt="">
+            <img class="dex-shadow-layer" src="${dexImageSrc(monsterId, stage)}" alt="" loading="lazy" decoding="async">
+            <img class="dex-pattern-layer" src="${dexImageSrc(monsterId, stage)}" alt="" loading="lazy" decoding="async">
         </span>`;
 }
 
 function dexMonsterImage(monsterId, stage, locked = false, className = "") {
     return locked
         ? dexLockedImage(monsterId, stage, className)
-        : `<img class="dex-monster-image ${className}" src="${dexImageSrc(monsterId, stage)}" alt="${monsterId}の第${stage}形態">`;
+        : `<img class="dex-monster-image ${className}" src="${dexImageSrc(monsterId, stage)}" alt="${monsterId}の第${stage}形態" loading="lazy" decoding="async">`;
 }
 
 function dexMonsterById(monsterId) {

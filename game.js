@@ -45,6 +45,21 @@ const LEVELUP_COIN_REWARD = 10; // レベルアップ時のコイン報酬
 const DEFAULT_GOAL = 50;        // 初期の必要XP(Firestoreに未設定の場合)
 const DEFAULT_MONSTER = "leaf"; // モンスター種類が未設定の場合のデフォルト
 const QUESTIONS_PER_ROUND = 10; // 1ラウンドの出題数
+const monsterImageCache = new Map();
+
+function getMonsterImageSrc(monster, stage) {
+    return `assets/images/${monster || DEFAULT_MONSTER}_${stage}.webp`;
+}
+
+function preloadMonsterImage(monster, stage) {
+    const src = getMonsterImageSrc(monster, stage);
+    if (monsterImageCache.has(src)) return monsterImageCache.get(src);
+    const image = new Image();
+    image.decoding = "async";
+    image.src = src;
+    monsterImageCache.set(src, image);
+    return image;
+}
 
 function syncCurrentCharacterProgress() {
     if (!player || !Array.isArray(player.ownedMonsters)) return;
@@ -291,6 +306,7 @@ window.addEventListener("DOMContentLoaded", () => {
                 player.goal = currentCharacter.goal;
                 player.monsterLevel = currentCharacter.level;
             }
+            preloadMonsterImage(player.monster, getMonsterStage(player.level));
             if (player.characterTickets === undefined) player.characterTickets = 0;
 
             // コンボが未設定の場合は0にしておく
@@ -773,7 +789,8 @@ let lastMonsterStage = null; // まだ表示していない
 
 function updateCharacterImage(stage) {
 
-    const newSrc = `assets/images/${player.monster}_${stage}.png`;
+    const newSrc = getMonsterImageSrc(player.monster, stage);
+    preloadMonsterImage(player.monster, stage);
 
     if (lastMonsterStage === null) {
 
@@ -789,7 +806,7 @@ function updateCharacterImage(stage) {
     } else {
 
         const img = els.charDisplay.querySelector("img");
-        if (img) img.src = newSrc;
+        if (img && img.getAttribute("src") !== newSrc) img.src = newSrc;
 
     }
 

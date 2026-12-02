@@ -124,7 +124,7 @@ function getMonsterImageSrc(monster, level) {
     else if (level >= 30) stage = 3;
     else if (level >= 10) stage = 2;
 
-    return `assets/images/${monster || "leaf"}_${stage}.png`;
+    return `assets/images/${monster || "leaf"}_${stage}.webp`;
 
 }
 
@@ -272,7 +272,7 @@ async function renderFriendsForInvite() {
             const imgSrc = data ? getMonsterImageSrc(data.monster, data.level) : "";
 
             card.innerHTML = `
-                ${imgSrc ? `<img src="${imgSrc}" alt="monster">` : ""}
+                ${imgSrc ? `<img src="${imgSrc}" alt="monster" loading="lazy" decoding="async">` : ""}
                 <div class="friend-item-info">
                     <div class="friend-item-name">${name}</div>
                     <div class="friend-item-level">Lv.${level}</div>

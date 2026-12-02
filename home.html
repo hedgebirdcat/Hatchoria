@@ -1607,8 +1607,9 @@
         }
         #egg-area img {
             width: 100%;
-            height: auto;
+            height: 250px;
             object-fit: contain;
+            display: block;
             filter: drop-shadow(0 0 20px rgba(255,255,255,0.7)) drop-shadow(0 0 30px rgba(0,0,0,0.25));
         }
 
@@ -2532,15 +2533,15 @@
             <div class="popup-subtitle" style="font-size: 13px; margin-top: -6px;">卵を選択してください</div>
             <div class="starter-egg-row">
                 <div class="starter-egg-choice" data-type="leaf">
-                    <img src="assets/images/leaf_1.png" alt="草属性の卵">
+                    <img src="assets/images/leaf_1.webp" alt="草属性の卵" loading="lazy" decoding="async">
                     <div class="starter-egg-label">🌿 草属性</div>
                 </div>
                 <div class="starter-egg-choice" data-type="fire">
-                    <img src="assets/images/fire_1.png" alt="火属性の卵">
+                    <img src="assets/images/fire_1.webp" alt="火属性の卵" loading="lazy" decoding="async">
                     <div class="starter-egg-label">🔥 火属性</div>
                 </div>
                 <div class="starter-egg-choice" data-type="water">
-                    <img src="assets/images/water_1.png" alt="水属性の卵">
+                    <img src="assets/images/water_1.webp" alt="水属性の卵" loading="lazy" decoding="async">
                     <div class="starter-egg-label">💧 水属性</div>
                 </div>
             </div>
@@ -3178,7 +3179,7 @@
             else if (level >= 10) stage = 2;
 
             const monster = player.monster || "leaf";
-            return `assets/images/${monster}_${stage}.png`;
+            return `assets/images/${monster}_${stage}.webp`;
         }
 
         // 単語出題・クイズ判定は game.js が担当するため、
@@ -3383,8 +3384,16 @@
             document.getElementById("home-lv-num").innerText = "Lv." + p.level;
             document.getElementById("xp-fill-home").style.width = (p.exp / p.goal * 100) + "%";
             document.getElementById("home-xp-text").innerText = `${p.exp} / ${p.goal} XP`;
-            document.getElementById("home-coin-text").innerText = "🪙 " + p.coins; 
-            document.getElementById("egg-area").innerHTML = `<img id="monsterImage" src="${getMonsterImage(p)}" alt="monster">`;
+            document.getElementById("home-coin-text").innerText = "🪙 " + p.coins;
+            const monsterSrc = getMonsterImage(p);
+            const eggArea = document.getElementById("egg-area");
+            let monsterImage = document.getElementById("monsterImage");
+            if (!monsterImage) {
+                eggArea.innerHTML = `<img id="monsterImage" src="${monsterSrc}" alt="monster" decoding="async" fetchpriority="high">`;
+                monsterImage = document.getElementById("monsterImage");
+            } else if (monsterImage.getAttribute("src") !== monsterSrc) {
+                monsterImage.src = monsterSrc;
+            }
         }
 
         function playFireworks(){ 
@@ -3448,13 +3457,13 @@
     <script type="module" src="missions.js?v=4"></script>
     <script type="module" src="dex.js?v=6"></script>
     <script type="module" src="ranking.js?v=12"></script>
-    <script type="module" src="game.js?v=8"></script>
-    <script type="module" src="gacha.js?v=7"></script>
+    <script type="module" src="game.js?v=9"></script>
+    <script type="module" src="gacha.js?v=8"></script>
     <script type="module" src="equipment.js?v=3"></script>
     <script type="module" src="storage.js?v=2"></script>
     <script type="module" src="profile.js?v=9"></script>
     <script type="module" src="gift.js?v=5"></script>
-    <script type="module" src="friends.js?v=4"></script>
-    <script type="module" src="match.js?v=3"></script>
+    <script type="module" src="friends.js?v=5"></script>
+    <script type="module" src="match.js?v=4"></script>
 </body>
 </html>
