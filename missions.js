@@ -7,15 +7,13 @@ const DAILY_MISSIONS = [
     { id: "daily-level-up", type: "levelUp", label: "モンスターのレベル5up", target: 5, reward: 5 },
     { id: "daily-adventure-correct", type: "adventureCorrect", label: "冒険で10問正解", target: 10, reward: 5 },
     { id: "daily-adventure-streak", type: "adventureStreak", label: "冒険で5問連続正解", target: 5, reward: 5, max: true },
-    { id: "daily-friend-match", type: "friendMatch", label: "フレンドと1回対戦", target: 1, reward: 5 },
     { id: "daily-gacha", type: "gachaDraw", label: "ガチャを1回引く", target: 1, reward: 5 }
 ];
 const WEEKLY_MISSIONS = [
-    { id: "weekly-all-clear", type: "allWeekly", label: "すべてのミッションをクリアする", target: 5, reward: 1, ticketReward: true },
+    { id: "weekly-all-clear", type: "allWeekly", label: "すべてのミッションをクリアする", target: 4, reward: 1, ticketReward: true },
     { id: "weekly-adventure-correct", type: "adventureCorrect", label: "冒険で50問正解", target: 50, reward: 50 },
     { id: "weekly-adventure-streak", type: "adventureStreak", label: "冒険で20問連続正解", target: 20, reward: 50, max: true },
     { id: "weekly-level-up", type: "levelUp", label: "モンスターのレベル50up", target: 50, reward: 50 },
-    { id: "weekly-friend-match", type: "friendMatch", label: "フレンドと5回対戦", target: 5, reward: 50 },
     { id: "weekly-gacha", type: "gachaDraw", label: "ガチャを5回引く", target: 5, reward: 50 }
 ];
 let activeCategory = "daily", toastQueue = [], toastShowing = false;
@@ -42,7 +40,7 @@ function enqueueToast(label) { toastQueue.push(label); showNextToast(); }
 function formatProgress(mission, state, player) { const value = mission.ticketReward ? getWeeklyCompletedCount(player) : Math.min(Number(state.progress[mission.type]) || 0, mission.target); return `${value}/${mission.target}`; }
 function renderMissionList(player) {
     const list = document.getElementById("mission-list"); if (!list) return; const state = getState(player, activeCategory);
-    list.innerHTML = getDefinitions(activeCategory).map((mission) => { const value = mission.ticketReward ? getWeeklyCompletedCount(player) : Number(state.progress[mission.type]) || 0; const complete = value >= mission.target, claimed = state.claimed[mission.id] === true; const status = claimed ? "受け取り済み" : complete ? "達成しました" : `進捗 ${formatProgress(mission, state, player)}`; const button = claimed ? `<button class="mission-claim-btn claimed" type="button" disabled>受取済み</button>` : complete ? `<button class="mission-claim-btn" type="button" data-mission-category="${activeCategory}" data-mission-id="${mission.id}">受け取る</button>` : `<button class="mission-claim-btn" type="button" disabled>未達成</button>`; return `<div class="mission-card${claimed ? " mission-complete" : ""}"><div class="mission-card-main"><div class="mission-card-label">${mission.label}</div><div class="mission-card-status">${status}</div></div><div class="mission-card-reward">${mission.ticketReward ? "🎟️ 1枚" : `🪙 ${mission.reward}`}</div>${button}</div>`; }).join("");
+    list.innerHTML = getDefinitions(activeCategory).map((mission) => { const value = mission.ticketReward ? getWeeklyCompletedCount(player) : Number(state.progress[mission.type]) || 0; const complete = value >= mission.target, claimed = state.claimed[mission.id] === true; const status = claimed ? "受け取り済み" : complete ? "達成しました" : `進捗 ${formatProgress(mission, state, player)}`; const button = claimed ? `<button class="mission-claim-btn claimed" type="button" disabled>受取済み</button>` : complete ? `<button class="mission-claim-btn" type="button" data-mission-category="${activeCategory}" data-mission-id="${mission.id}">受け取る</button>` : `<button class="mission-claim-btn" type="button" disabled>未達成</button>`; return `<div class="mission-card${claimed ? " mission-complete" : ""}"><div class="mission-card-main"><div class="mission-card-label">${mission.label}</div><div class="mission-card-status">${status}</div></div><div class="mission-card-reward">${mission.ticketReward ? '<img class="ticket-inline-image" src="assets/images/ticket-common.png" alt="">1枚' : `🪙 ${mission.reward}`}</div>${button}</div>`; }).join("");
     list.querySelectorAll(".mission-claim-btn[data-mission-id]").forEach((button) => button.addEventListener("click", () => claimMission(button.dataset.missionCategory, button.dataset.missionId)));
 }
 function updateMissionTabs() { document.querySelectorAll(".mission-tab").forEach((button) => button.classList.toggle("active", button.dataset.missionCategory === activeCategory)); }

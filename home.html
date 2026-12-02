@@ -1762,6 +1762,11 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
             border: 4px solid #ba68c8;
         }
+        .gacha-tabs { display: flex; gap: 8px; margin: -8px 0 18px; }
+        .gacha-tab { flex: 1; border: 2px solid #d1c4e9; border-radius: 999px; padding: 11px 8px; background: #f3e5f5; color: #6a1b9a; font-weight: 900; cursor: pointer; }
+        .gacha-tab.active { background: #7b1fa2; border-color: #7b1fa2; color: white; box-shadow: 0 4px 10px rgba(123,31,162,.3); }
+        .gacha-panel { display: none; }
+        .gacha-panel.active { display: block; }
         .friend-profile-container {
             position: absolute;
             top: 50%; left: 50%;
@@ -1850,6 +1855,7 @@
         .character-gacha-title { font-size: 24px; font-weight: 900; text-shadow: 2px 2px #111; }
         .character-gacha-subtitle { font-size: 13px; margin: 5px 0 10px; }
         .character-ticket-image { width: 110px; height: 58px; object-fit: cover; border-radius: 10px; display: block; margin: 4px auto; box-shadow: 0 0 12px #fde047; }
+        .ticket-inline-image { width: 34px; height: 18px; object-fit: cover; vertical-align: middle; border-radius: 4px; margin-right: 4px; }
         #character-ticket-count { font-weight: 900; color: #fde047; margin: 8px; }
         #character-gacha-draw-btn { border: 0; border-radius: 999px; padding: 11px 20px; background: #facc15; color: #422006; font-weight: 900; cursor: pointer; }
         #character-gacha-draw-btn:disabled { opacity: .6; cursor: default; }
@@ -3052,21 +3058,27 @@
         <div class="gacha-container">
             <div class="gacha-screen-title">✨ 宝箱ガチャ ✨</div>
             <div id="gacha-screen-coin-text" class="gacha-coin-status">所持コイン: 🪙 0</div>
-            <div id="gacha-main-box">📦</div>
-            
-            <button id="gacha-draw-action-btn" class="gacha-draw-action-btn">1回引く (🪙500)</button>
-
-            <div id="gacha-choice-container">
-                <button id="gacha-hold-btn" class="gacha-choice-btn">保留</button>
-                <button id="gacha-keep-btn" class="gacha-choice-btn">入手</button>
+            <div class="gacha-tabs" role="tablist" aria-label="ガチャの種類">
+                <button class="gacha-tab active" type="button" data-gacha-tab="item" role="tab">アイテム</button>
+                <button class="gacha-tab" type="button" data-gacha-tab="character" role="tab">3属性</button>
             </div>
-            <div id="character-gacha-banner" class="character-gacha-card">
-                <div class="character-gacha-title">🔥 3属性キャラガチャ 💧</div>
-                <div class="character-gacha-subtitle">火・草・水から1体を均等抽選！にゃんこ風チャンス！</div>
-                <img class="character-ticket-image" src="assets/images/ticket-common.png" alt="キャラクターチケット">
-                <div id="character-ticket-count">🎟️ キャラクターチケット: 0枚</div>
-                <button id="character-gacha-draw-btn" type="button">チケット1枚で引く</button>
-                <div id="character-gacha-result" aria-live="polite"></div>
+            <div id="item-gacha-panel" class="gacha-panel active" data-gacha-panel="item">
+                <div id="gacha-main-box">📦</div>
+                <button id="gacha-draw-action-btn" class="gacha-draw-action-btn">1回引く (🪙500)</button>
+                <div id="gacha-choice-container">
+                    <button id="gacha-hold-btn" class="gacha-choice-btn">保留</button>
+                    <button id="gacha-keep-btn" class="gacha-choice-btn">入手</button>
+                </div>
+            </div>
+            <div id="character-gacha-panel" class="gacha-panel" data-gacha-panel="character">
+                <div id="character-gacha-banner" class="character-gacha-card">
+                    <div class="character-gacha-title">🔥 3属性キャラガチャ 💧</div>
+                    <div class="character-gacha-subtitle">火・草・水から1体を均等抽選！</div>
+                    <img class="character-ticket-image" src="assets/images/ticket-common.png" alt="キャラクターチケット">
+                    <div id="character-ticket-count"><img class="ticket-inline-image" src="assets/images/ticket-common.png" alt="">キャラクターチケット: 0枚</div>
+                    <button id="character-gacha-draw-btn" type="button">チケット1枚で引く</button>
+                    <div id="character-gacha-result" aria-live="polite"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -3430,11 +3442,11 @@
         window.onload = () => { updateDisplay(); };
     </script>
     <script type="module" src="screenNav.js?v=8"></script>
-    <script type="module" src="missions.js?v=3"></script>
+    <script type="module" src="missions.js?v=4"></script>
     <script type="module" src="dex.js?v=4"></script>
     <script type="module" src="ranking.js?v=10"></script>
     <script type="module" src="game.js?v=7"></script>
-    <script type="module" src="gacha.js?v=4"></script>
+    <script type="module" src="gacha.js?v=5"></script>
     <script type="module" src="equipment.js?v=3"></script>
     <script type="module" src="storage.js?v=2"></script>
     <script type="module" src="profile.js?v=9"></script>

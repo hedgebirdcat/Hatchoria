@@ -32,7 +32,7 @@ function updateCoinDisplay() {
     const player = getPlayerData();
     if (!player) return;
     if (els.coinText) els.coinText.innerText = `所持コイン: 🪙 ${Number(player.coins) || 0}`;
-    if (els.tickets) els.tickets.innerText = `🎟️ キャラクターチケット: ${Number(player[CHARACTER_TICKET_KEY]) || 0}枚`;
+    if (els.tickets) els.tickets.innerHTML = `<img class="ticket-inline-image" src="assets/images/ticket-common.png" alt="">キャラクターチケット: ${Number(player[CHARACTER_TICKET_KEY]) || 0}枚`;
 }
 function resetGachaState() {
     if (!els.mainBox) return;
@@ -89,9 +89,17 @@ function drawCharacterGacha() {
     window.playFireworks?.(); updateCoinDisplay(); saveGame(); window.HatchoriaDex?.refresh();
     setTimeout(() => { els.characterDrawBtn.disabled = false; }, 1200);
 }
+function setupGachaTabs() {
+    document.querySelectorAll("[data-gacha-tab]").forEach((tab) => tab.addEventListener("click", () => {
+        const target = tab.dataset.gachaTab;
+        document.querySelectorAll("[data-gacha-tab]").forEach((button) => button.classList.toggle("active", button === tab));
+        document.querySelectorAll("[data-gacha-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.gachaPanel === target));
+    }));
+}
 function setup() {
     cacheElements(); if (!els.mainBox) return;
     els.drawBtn?.addEventListener("click", drawGacha); els.holdBtn?.addEventListener("click", holdItem); els.keepBtn?.addEventListener("click", keepItem); els.characterDrawBtn?.addEventListener("click", drawCharacterGacha);
+    setupGachaTabs();
     updateCoinDisplay();
 }
 window.addEventListener("DOMContentLoaded", setup);
