@@ -221,7 +221,9 @@ export async function saveAll({
     overallRankingTopTitleUnlocked,
     missions,
     characterTickets,
-    ownedMonsters
+    ownedMonsters,
+    shopDailyXpClaimedDate,
+    shopWeeklyTicketClaimedKey
 
 }) {
 
@@ -263,6 +265,8 @@ export async function saveAll({
     if (missions !== undefined) data.missions = missions;
     if (characterTickets !== undefined) data.characterTickets = characterTickets;
     if (ownedMonsters !== undefined) data.ownedMonsters = ownedMonsters;
+    if (shopDailyXpClaimedDate !== undefined) data.shopDailyXpClaimedDate = shopDailyXpClaimedDate;
+    if (shopWeeklyTicketClaimedKey !== undefined) data.shopWeeklyTicketClaimedKey = shopWeeklyTicketClaimedKey;
 
     await savePlayerData(data);
 

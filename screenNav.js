@@ -29,7 +29,8 @@ const SCREENS = {
     ranking:       document.getElementById("ranking-screen"),
     dailyBonus:   document.getElementById("daily-login-bonus-screen"),
     missions:      document.getElementById("missions-screen"),
-    dex:           document.getElementById("monster-dex-screen")
+    dex:           document.getElementById("monster-dex-screen"),
+    shop:          document.getElementById("shop-screen")
 };
 
 let currentScreen = "home";
@@ -130,6 +131,13 @@ document.getElementById("missions-back-btn")
 // 図鑑画面 → ホーム
 document.getElementById("monster-dex-back-btn")
     ?.addEventListener("click", goHome);
+
+// ショップ → ガチャ画面
+document.getElementById("shop-back-btn")
+    ?.addEventListener("click", () => {
+        showScreen("gacha");
+        window.dispatchEvent(new Event("hatchoria:enterGacha"));
+    });
 
 // ホーム → ミッション画面
 document.getElementById("home-missions-btn")

@@ -14,7 +14,8 @@ let selectedItemId = null;
 function cacheElements() {
 
     els = {
-        openBtn: document.getElementById("home-storage-btn"),
+        openBtn: document.getElementById("gacha-storage-btn"),
+        shopBtn: document.getElementById("storage-shop-btn"),
 
         overlay: document.getElementById("storage-overlay"),
         closeBtn: document.getElementById("storage-close-btn"),
@@ -178,6 +179,11 @@ window.addEventListener("DOMContentLoaded", () => {
     }
 
     els.openBtn?.addEventListener("click", openStorage);
+    els.shopBtn?.addEventListener("click", () => {
+        closeStorage();
+        window.HatchoriaNav?.showScreen("shop");
+        window.dispatchEvent(new Event("hatchoria:enterShop"));
+    });
     els.closeBtn.addEventListener("click", closeStorage);
 
     els.detailCloseBtn.addEventListener("click", closeItemDetail);
