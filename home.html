@@ -2160,8 +2160,8 @@
         .game-float-char-anim { animation: gameFloatEgg 4s ease-in-out infinite; }
         @keyframes gameFloatEgg { 0% { transform: translateY(0px); } 50% { transform: translateY(-20px); } 100% { transform: translateY(0px); } }
         #char-display { position: relative; display: inline-block; }
-        /* ホーム画面のバディは従来の見た目に合わせて大きく表示する */
-        #char-display img { width: 320px; max-width: min(42vw, 320px); height: auto; object-fit: contain; filter: drop-shadow(0 0 20px rgba(255,255,255,0.8)); display: block; }
+        /* ホーム画面のバディは大きく表示し、右側のメニューと重ならないよう左へ寄せる */
+        #char-display img { width: 460px; max-width: min(48vw, 460px); margin-left: -12vw; height: auto; object-fit: contain; filter: drop-shadow(0 0 20px rgba(255,255,255,0.8)); display: block; }
         #evolution-flash {
             position: absolute;
             inset: 0;
