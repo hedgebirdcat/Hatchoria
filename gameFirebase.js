@@ -219,7 +219,9 @@ export async function saveAll({
     previousWeeklyLevels,
     friendRankingTopTitleUnlocked,
     overallRankingTopTitleUnlocked,
-    missions
+    missions,
+    characterTickets,
+    ownedMonsters
 
 }) {
 
@@ -259,6 +261,8 @@ export async function saveAll({
     if (friendRankingTopTitleUnlocked !== undefined) data.friendRankingTopTitleUnlocked = friendRankingTopTitleUnlocked;
     if (overallRankingTopTitleUnlocked !== undefined) data.overallRankingTopTitleUnlocked = overallRankingTopTitleUnlocked;
     if (missions !== undefined) data.missions = missions;
+    if (characterTickets !== undefined) data.characterTickets = characterTickets;
+    if (ownedMonsters !== undefined) data.ownedMonsters = ownedMonsters;
 
     await savePlayerData(data);
 

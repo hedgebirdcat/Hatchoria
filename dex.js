@@ -73,25 +73,29 @@ function dexRenderGrid() {
     if (!list || !player) return;
 
     const ownedMonster = player.monster || "leaf";
+    if (!Array.isArray(player.ownedMonsters)) player.ownedMonsters = [{ id: ownedMonster, level: Number(player.level) || 1 }];
+    if (!player.ownedMonsters.some((item) => item.id === ownedMonster)) player.ownedMonsters.unshift({ id: ownedMonster, level: Number(player.level) || 1 });
+    const ownedIds = new Set(player.ownedMonsters.map((item) => item.id));
     const currentStage = dexStageForLevel(player.level);
     const ordered = [
         ...DEX_MONSTERS.filter((monster) => monster.id === ownedMonster),
-        ...DEX_MONSTERS.filter((monster) => monster.id !== ownedMonster)
+        ...DEX_MONSTERS.filter((monster) => monster.id !== ownedMonster && ownedIds.has(monster.id)),
+        ...DEX_MONSTERS.filter((monster) => monster.id !== ownedMonster && !ownedIds.has(monster.id))
     ];
-    if (count) count.textContent = `所持キャラクター ${ownedMonster ? 1 : 0} / ${DEX_MONSTERS.length}`;
+    if (count) count.textContent = `所持キャラクター ${ownedIds.size} / ${DEX_MONSTERS.length}`;
 
     list.innerHTML = ordered.map((monster, index) => {
-        const owned = monster.id === ownedMonster;
-        const stage = owned ? currentStage : 1;
+        const owned = ownedIds.has(monster.id);
+        const stage = monster.id === ownedMonster ? currentStage : 1;
         return `
             <button class="dex-monster-card ${owned ? "owned" : "unowned"}" type="button" data-dex-monster="${monster.id}" aria-label="${owned ? monster.name : "未入手のモンスター"}" style="--dex-accent:${monster.color}">
-                <span class="dex-card-rank">${owned ? "★" : "?"}</span>
+                <span class="dex-card-rank">${monster.id === ownedMonster ? "使用中" : owned ? "所持" : "?"}</span>
                 <span class="dex-card-image-wrap">
                     ${dexMonsterImage(monster.id, stage, !owned)}
                     ${!owned ? '<span class="dex-question-mark">?</span>' : ''}
                 </span>
                 <span class="dex-card-name">${owned ? `${monster.icon} ${monster.name}` : "？？？"}</span>
-                <span class="dex-card-stage">${owned ? `現在：第${stage}形態` : "未入手"}</span>
+                <span class="dex-card-stage">${monster.id === ownedMonster ? `現在：第${stage}形態` : owned ? "卵・レベル1" : "未入手"}</span>
             </button>`;
     }).join("");
 }
@@ -166,7 +170,7 @@ function renderCharacterMissions() {
                 <div class="character-mission-label">${mission.label}</div>
                 <div class="character-mission-status">${status}</div>
             </div>
-            <div class="character-mission-reward">🪙 ${mission.reward}${mission.titlePending ? " + 称号（準備中）" : ""}</div>
+            <div class="character-mission-reward">🪙 ${mission.reward}${mission.titlePending ? " + 属性称号（レベル100達成で獲得）" : ""}</div>
             ${button}
         </div>`;
     }).join("");
@@ -199,7 +203,7 @@ async function claimCharacterMission(missionId) {
 
 function openCharacterMissions(monsterId) {
     const player = getPlayerData();
-    if (!player || monsterId !== (player.monster || "leaf")) return;
+    if (!player || !(player.ownedMonsters || [{ id: player.monster || "leaf" }]).some((item) => item.id === monsterId)) return;
     characterMissionMonster = monsterId;
     ensureCharacterMissionState(player, monsterId);
     renderCharacterMissions();
@@ -212,12 +216,18 @@ function closeCharacterMissions() {
 
 function openDexMonster(monsterId) {
     const player = getPlayerData();
-    const ownedMonster = player?.monster || "leaf";
-    if (monsterId !== ownedMonster) {
+    const ownedIds = new Set((player?.ownedMonsters || [{ id: player?.monster || "leaf" }]).map((item) => item.id));
+    if (!ownedIds.has(monsterId)) {
         document.getElementById("monster-dex-unowned-message")?.classList.add("show");
         return;
     }
 
+    if (player.monster !== monsterId) {
+        player.monster = monsterId;
+        player.monsterLevel = Number((player.ownedMonsters || []).find((item) => item.id === monsterId)?.level) || 1;
+        saveGame();
+        window.dispatchEvent(new Event("hatchoria:playerReady"));
+    }
     dexSelectedMonster = monsterId;
     dexSelectedStage = dexStageForLevel(player.level);
     dexRenderStageButtons();

@@ -264,6 +264,13 @@ window.addEventListener("DOMContentLoaded", () => {
                 player.storage = [];
             }
 
+            if (!Array.isArray(player.ownedMonsters)) {
+                player.ownedMonsters = [{ id: player.monster, level: Number(player.level) || 1 }];
+            } else if (!player.ownedMonsters.some((item) => item.id === player.monster)) {
+                player.ownedMonsters.unshift({ id: player.monster, level: Number(player.level) || 1 });
+            }
+            if (player.characterTickets === undefined) player.characterTickets = 0;
+
             // コンボが未設定の場合は0にしておく
             if (!player.combo) {
                 player.combo = 0;
@@ -578,9 +585,13 @@ function handleCorrect() {
         player.weeklyLevels++;
         roundCoinsEarned += levelupCoinReward;
 
+        const currentMonster = (player.ownedMonsters || []).find((item) => item.id === player.monster);
+        if (currentMonster) currentMonster.level = player.level;
+
     }
 
     if (levelUps > 0) window.HatchoriaMissions?.record("levelUp", levelUps);
+    if (levelUps > 0) updateDisplay();
 
 }
 

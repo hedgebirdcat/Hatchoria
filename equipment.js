@@ -271,6 +271,7 @@ async function handleSingleLevelup() {
     await saveGame();
 
     hideSingleLevelupPanel();
+    window.dispatchEvent(new Event("hatchoria:playerReady"));
     renderItemDetail();
     renderEquipment(player);
 
@@ -330,6 +331,7 @@ async function handleLevelUp() {
     player.inventory = items;
 
     await saveGame();
+    window.dispatchEvent(new Event("hatchoria:playerReady"));
 
     renderItemDetail();
     renderEquipment(player);

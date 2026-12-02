@@ -1,236 +1,99 @@
 // ======================================
-// Hatchoria
-// gacha.js
-// ガチャ機能(Firebase統一版)
+// Hatchoria - ガチャ機能
 // ======================================
-//
-// コイン・獲得アイテムは save.js が管理する
-// Firestore上のプレイヤーデータをそのまま読み書きする。
-// (game.js やホーム画面と同じデータを共有しているので、
-//  ガチャで使ったコインは他の画面にもすぐ反映される)
-
 import { getPlayerData, saveGame } from "./save.js";
 
 const rewards = [
-    { name: "賢者の石 🪨",     icon: "🪨", rarity: "ULTRA",     cssClass: "item-ultra",     tagClass: "tag-ultra" },
-    { name: "聖なる遺体 💀",   icon: "💀", rarity: "LEGENDARY", cssClass: "item-legendary", tagClass: "tag-legendary" },
-    { name: "神秘の果実 🍋",   icon: "🍋", rarity: "RARE",      cssClass: "item-rare",      tagClass: "tag-rare" },
-    { name: "道化師の仮面 🎭", icon: "🎭", rarity: "COMMON",    cssClass: "item-common",    tagClass: "tag-common" }
+    { name: "賢者の石 🪨", icon: "🪨", rarity: "ULTRA", cssClass: "item-ultra", tagClass: "tag-ultra" },
+    { name: "聖なる遺体 💀", icon: "💀", rarity: "LEGENDARY", cssClass: "item-legendary", tagClass: "tag-legendary" },
+    { name: "神秘の果実 🍋", icon: "🍋", rarity: "RARE", cssClass: "item-rare", tagClass: "tag-rare" },
+    { name: "道化師の仮面 🎭", icon: "🎭", rarity: "COMMON", cssClass: "item-common", tagClass: "tag-common" }
 ];
-
 const GACHA_COST = 500;
-
+const CHARACTER_TICKET_KEY = "characterTickets";
+const CHARACTER_POOL = [
+    { id: "fire", name: "火属性キャラクター", icon: "🔥", color: "#ef4444" },
+    { id: "leaf", name: "草属性キャラクター", icon: "🌿", color: "#65a30d" },
+    { id: "water", name: "水属性キャラクター", icon: "💧", color: "#2563eb" }
+];
 let currentGachaReward = null;
-
 let els = {};
 
 function cacheElements() {
-
     els = {
-        coinText: document.getElementById("gacha-screen-coin-text"),
-        mainBox: document.getElementById("gacha-main-box"),
-        drawBtn: document.getElementById("gacha-draw-action-btn"),
-        choiceContainer: document.getElementById("gacha-choice-container"),
-        holdBtn: document.getElementById("gacha-hold-btn"),
-        keepBtn: document.getElementById("gacha-keep-btn")
+        coinText: document.getElementById("gacha-screen-coin-text"), mainBox: document.getElementById("gacha-main-box"),
+        drawBtn: document.getElementById("gacha-draw-action-btn"), choiceContainer: document.getElementById("gacha-choice-container"),
+        holdBtn: document.getElementById("gacha-hold-btn"), keepBtn: document.getElementById("gacha-keep-btn"),
+        tickets: document.getElementById("character-ticket-count"), characterDrawBtn: document.getElementById("character-gacha-draw-btn"),
+        characterResult: document.getElementById("character-gacha-result"), characterBanner: document.getElementById("character-gacha-banner")
     };
-
 }
-
-// ======================================
-// 表示更新
-// ======================================
-
 function updateCoinDisplay() {
-
     const player = getPlayerData();
-
-    if (!player || !els.coinText) return;
-
-    els.coinText.innerText = "所持コイン: 🪙 " + player.coins;
-
-}
-
-function resetGachaState() {
-
-    if (!els.mainBox) return;
-
-    els.mainBox.innerHTML = "📦";
-    els.drawBtn.style.display = "inline-block";
-    els.choiceContainer.style.display = "none";
-    currentGachaReward = null;
-
-    updateCoinDisplay();
-
-}
-
-// ======================================
-// ガチャを引く
-// ======================================
-
-function drawGacha() {
-
-    const player = getPlayerData();
-
     if (!player) return;
-
-    if (player.coins < GACHA_COST) {
-
-        alert(`🪙 コインが足りません！ (1回${GACHA_COST}コイン必要です)`);
-        return;
-
-    }
-
-    player.coins -= GACHA_COST;
+    if (els.coinText) els.coinText.innerText = `所持コイン: 🪙 ${Number(player.coins) || 0}`;
+    if (els.tickets) els.tickets.innerText = `🎟️ キャラクターチケット: ${Number(player[CHARACTER_TICKET_KEY]) || 0}枚`;
+}
+function resetGachaState() {
+    if (!els.mainBox) return;
+    els.mainBox.innerHTML = "📦"; els.drawBtn.style.display = "inline-block"; els.choiceContainer.style.display = "none"; currentGachaReward = null;
     updateCoinDisplay();
-    window.HatchoriaMissions?.record("gachaDraw", 1);
-    saveGame();
-
-    els.drawBtn.style.display = "none";
-    els.mainBox.innerHTML = "🌀";
-
+}
+function drawGacha() {
+    const player = getPlayerData();
+    if (!player) return;
+    if ((Number(player.coins) || 0) < GACHA_COST) { alert(`🪙 コインが足りません！ (1回${GACHA_COST}コイン必要です)`); return; }
+    player.coins -= GACHA_COST; updateCoinDisplay(); window.HatchoriaMissions?.record("gachaDraw", 1); saveGame();
+    els.drawBtn.style.display = "none"; els.mainBox.innerHTML = "🌀";
     setTimeout(() => {
-
         const rand = Math.random() * 100;
-
-        if (rand < 10) {
-            currentGachaReward = rewards[0];
-        } else if (rand < 25) {
-            currentGachaReward = rewards[1];
-        } else if (rand < 55) {
-            currentGachaReward = rewards[2];
-        } else {
-            currentGachaReward = rewards[3];
-        }
-
-        els.mainBox.innerHTML = `
-            <div>
-                <div class="rarity-tag ${currentGachaReward.tagClass}">${currentGachaReward.rarity}</div>
-                <div style="font-size: 60px; margin-bottom: 5px;">${currentGachaReward.icon}</div>
-                <div class="nyanko-black-box">
-                    <div class="${currentGachaReward.cssClass}" style="font-size:22px; white-space:nowrap;">
-                        ${currentGachaReward.name}
-                    </div>
-                </div>
-            </div>
-        `;
-
-        // 演出(花火)は home.html 側の既存関数を使う
-        if (typeof window.playFireworks === "function") {
-            window.playFireworks();
-        }
-
-        els.choiceContainer.style.display = "flex";
-
+        currentGachaReward = rand < 10 ? rewards[0] : rand < 25 ? rewards[1] : rand < 55 ? rewards[2] : rewards[3];
+        els.mainBox.innerHTML = `<div><div class="rarity-tag ${currentGachaReward.tagClass}">${currentGachaReward.rarity}</div><div style="font-size:60px;margin-bottom:5px">${currentGachaReward.icon}</div><div class="nyanko-black-box"><div class="${currentGachaReward.cssClass}" style="font-size:22px;white-space:nowrap">${currentGachaReward.name}</div></div></div>`;
+        window.playFireworks?.(); els.choiceContainer.style.display = "flex";
     }, 800);
-
 }
-
-// ======================================
-// 保留する(貯蔵庫に送る)
-// ======================================
-
 function holdItem() {
-
-    const player = getPlayerData();
-
-    if (!currentGachaReward || !player) return;
-
-    if (!player.storage) {
-        player.storage = [];
-    }
-
-    player.storage.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-        name: currentGachaReward.name,
-        level: 1
-    });
-
-    els.mainBox.innerHTML = `
-        <div class="gacha-result-msg">
-            🗄️ 貯蔵庫に保留しました
-        </div>
-    `;
-
-    els.choiceContainer.style.display = "none";
-    setTimeout(resetGachaState, 2500);
-
-    saveGame();
-
+    const player = getPlayerData(); if (!currentGachaReward || !player) return;
+    player.storage = Array.isArray(player.storage) ? player.storage : [];
+    player.storage.push({ id: Date.now().toString(36), name: currentGachaReward.name, level: 1 });
+    els.mainBox.innerHTML = `<div class="gacha-result-msg">🗄️ 貯蔵庫に保留しました</div>`; els.choiceContainer.style.display = "none"; setTimeout(resetGachaState, 2500); saveGame();
 }
-
-// ======================================
-// アイテムとして所持する
-// ======================================
-
 function keepItem() {
-
-    const player = getPlayerData();
-
-    if (!currentGachaReward || !player) return;
-
-    if (!player.inventory) {
-        player.inventory = [];
-    }
-
+    const player = getPlayerData(); if (!currentGachaReward || !player) return;
+    player.inventory = Array.isArray(player.inventory) ? player.inventory : [];
     const existing = player.inventory.find((it) => it.name === currentGachaReward.name);
-
-    if (existing) {
-
-        existing.duplicates = (existing.duplicates || 0) + 1;
-
-    } else {
-
-        player.inventory.push({
-            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-            name: currentGachaReward.name,
-            level: 1,
-            duplicates: 0
-        });
-
-    }
-
-    els.mainBox.innerHTML = `
-        <div class="gacha-result-msg" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
-            <div class="nyanko-black-box">
-                <span class="${currentGachaReward.cssClass}" style="font-size:22px;">
-                    ${currentGachaReward.name}
-                </span>
-            </div>
-            <div>をゲットした！🎒</div>
-        </div>
-    `;
-
-    els.choiceContainer.style.display = "none";
-    setTimeout(resetGachaState, 2500);
-
-    saveGame();
-
+    if (existing) existing.duplicates = (existing.duplicates || 0) + 1;
+    else player.inventory.push({ id: Date.now().toString(36), name: currentGachaReward.name, level: 1, duplicates: 0 });
+    els.mainBox.innerHTML = `<div class="gacha-result-msg"><div class="nyanko-black-box"><span class="${currentGachaReward.cssClass}" style="font-size:22px">${currentGachaReward.name}</span></div><div>をゲットした！🎒</div></div>`;
+    els.choiceContainer.style.display = "none"; setTimeout(resetGachaState, 2500); saveGame();
 }
 
-// ======================================
-// 初期化
-// ======================================
-
-window.addEventListener("DOMContentLoaded", () => {
-
-    cacheElements();
-
-    if (!els.mainBox) {
-
-        // ガチャ画面が存在しないページでは何もしない
-        return;
-
-    }
-
-    els.drawBtn?.addEventListener("click", drawGacha);
-    els.holdBtn?.addEventListener("click", holdItem);
-    els.keepBtn?.addEventListener("click", keepItem);
-
-});
-
-// screenNav.js から「ガチャ画面に入った」通知を受けたらリセット
-window.addEventListener("hatchoria:enterGacha", resetGachaState);
-
-// プレイヤーデータの読み込みが終わったらコイン表示を更新
+function ensureOwnedMonsters(player) {
+    if (!Array.isArray(player.ownedMonsters)) player.ownedMonsters = [{ id: player.monster || "leaf", level: Number(player.level) || 1 }];
+    if (!player.ownedMonsters.some((m) => m.id === (player.monster || "leaf"))) player.ownedMonsters.unshift({ id: player.monster || "leaf", level: Number(player.level) || 1 });
+    return player.ownedMonsters;
+}
+function drawCharacterGacha() {
+    const player = getPlayerData(); if (!player) return;
+    const tickets = Number(player[CHARACTER_TICKET_KEY]) || 0;
+    if (tickets < 1) { alert("キャラクターチケットがありません。週間ミッションをすべて達成すると獲得できます。"); return; }
+    player[CHARACTER_TICKET_KEY] = tickets - 1;
+    const result = CHARACTER_POOL[Math.floor(Math.random() * CHARACTER_POOL.length)];
+    const owned = ensureOwnedMonsters(player);
+    const alreadyOwned = owned.some((m) => m.id === result.id);
+    if (!alreadyOwned) owned.push({ id: result.id, level: 1, egg: true });
+    els.characterDrawBtn.disabled = true;
+    els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><div class="character-gacha-icon">🥚</div><strong>${result.icon} ${result.name}</strong><small>レベル1・卵の状態で獲得！${alreadyOwned ? "（所持済み）" : ""}</small></div>`;
+    els.characterBanner.classList.add("is-drawing");
+    setTimeout(() => els.characterBanner.classList.remove("is-drawing"), 900);
+    window.playFireworks?.(); updateCoinDisplay(); saveGame(); window.HatchoriaDex?.refresh();
+    setTimeout(() => { els.characterDrawBtn.disabled = false; }, 1200);
+}
+function setup() {
+    cacheElements(); if (!els.mainBox) return;
+    els.drawBtn?.addEventListener("click", drawGacha); els.holdBtn?.addEventListener("click", holdItem); els.keepBtn?.addEventListener("click", keepItem); els.characterDrawBtn?.addEventListener("click", drawCharacterGacha);
+    updateCoinDisplay();
+}
+window.addEventListener("DOMContentLoaded", setup);
+window.addEventListener("hatchoria:enterGacha", () => { resetGachaState(); updateCoinDisplay(); });
 window.addEventListener("hatchoria:playerReady", updateCoinDisplay);
