@@ -1177,7 +1177,7 @@
             width: 92%;
             max-width: 760px;
             margin: 0 auto;
-            padding: 76px 0 35px;
+            padding: 58px 0 35px;
         }
         .monster-dex-title {
             margin: 0 0 8px;
@@ -1193,37 +1193,55 @@
             font-weight: bold;
             text-align: center;
         }
+        .monster-dex-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 0 8px 12px;
+            padding: 10px 15px;
+            border-radius: 999px;
+            background: #242124;
+            color: white;
+            font-weight: 900;
+        }
+        .monster-dex-filter { color: #ffe082; letter-spacing: 1px; }
+        .monster-dex-count { color: #fff; font-size: 13px; }
         .monster-dex-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 16px;
-            max-height: 70vh;
+            gap: 14px;
+            max-height: 72vh;
             overflow-y: auto;
             padding: 8px;
         }
         .dex-monster-card {
             min-width: 0;
-            padding: 12px 8px 14px;
-            border: 3px solid #90caf9;
-            border-radius: 22px;
-            background: rgba(255,255,255,.9);
-            box-shadow: 0 6px 14px rgba(33,150,243,.16);
+            position: relative;
+            padding: 8px 7px 12px;
+            border: 3px solid var(--dex-accent, #90caf9);
+            border-radius: 8px;
+            background: linear-gradient(160deg, #423a33, #18171a);
+            box-shadow: 0 6px 14px rgba(0,0,0,.25);
             cursor: pointer;
             font: inherit;
             transition: transform .2s, box-shadow .2s;
         }
-        .dex-monster-card:hover { transform: translateY(-3px); box-shadow: 0 9px 18px rgba(33,150,243,.24); }
-        .dex-monster-card.unowned { border-color: #b0bec5; background: rgba(245,245,245,.92); }
+        .dex-monster-card:hover { transform: translateY(-3px); box-shadow: 0 9px 18px rgba(0,0,0,.36); }
+        .dex-monster-card.unowned { border-color: #78909c; background: linear-gradient(160deg, #56616a, #252a2d); }
+        .dex-card-rank { position: absolute; top: 3px; right: 6px; z-index: 3; color: #ff5252; font-size: 18px; text-shadow: 0 1px 2px #111; }
         .dex-card-image-wrap {
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 145px;
+            min-height: 155px;
             overflow: hidden;
+            border: 1px solid rgba(255,255,255,.42);
+            background: radial-gradient(circle at 50% 25%, rgba(255,255,255,.18), rgba(0,0,0,.5));
         }
-        .dex-monster-image { width: 100%; height: 145px; object-fit: contain; }
-        .dex-silhouette { position: relative; display: block; width: 100%; height: 145px; }
+        .dex-monster-image { width: 100%; height: 155px; object-fit: contain; }
+        .dex-silhouette { position: relative; display: block; width: 100%; height: 155px; }
         .dex-silhouette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
         .dex-shadow-layer { filter: grayscale(1) brightness(0); opacity: .48; }
         .dex-pattern-layer { filter: grayscale(1) brightness(.58); opacity: .48; }
@@ -1236,8 +1254,8 @@
             font-weight: 900;
             text-shadow: 0 1px 2px white;
         }
-        .dex-card-name { display: block; color: #263238; font-size: 14px; font-weight: 900; }
-        .dex-card-stage { display: block; margin-top: 5px; color: #607d8b; font-size: 11px; font-weight: bold; }
+        .dex-card-name { display: block; color: #fff; font-size: 14px; font-weight: 900; }
+        .dex-card-stage { display: block; margin-top: 5px; color: #d7ccc8; font-size: 11px; font-weight: bold; }
         .monster-dex-modal,
         .monster-dex-unowned-message {
             position: fixed;
@@ -1253,6 +1271,7 @@
         .monster-dex-unowned-message.show { display: flex; }
         .monster-dex-modal-card {
             display: grid;
+            position: relative;
             grid-template-columns: minmax(125px, .8fr) minmax(210px, 1.2fr);
             gap: 18px;
             width: min(92vw, 620px);
@@ -1287,6 +1306,20 @@
         .monster-dex-preview-note { min-height: 22px; margin: 4px 0 12px; color: #607d8b; font-size: 13px; font-weight: 900; }
         .monster-dex-unowned-card { width: min(85vw, 360px); padding: 34px 24px; border: 4px solid #90a4ae; border-radius: 24px; background: white; box-shadow: 0 12px 30px rgba(0,0,0,.25); color: #455a64; font-size: 24px; font-weight: 900; text-align: center; }
         .monster-dex-unowned-card small { display: block; margin-top: 12px; color: #90a4ae; font-size: 12px; }
+        #monster-dex-character-mission-btn { position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: #fff3cd; font-size: 22px; cursor: pointer; box-shadow: 0 3px 9px rgba(0,0,0,.18); }
+        #character-missions-modal { z-index: 5200; }
+        .character-missions-card { width: min(92vw, 560px); max-height: 86vh; overflow-y: auto; padding: 23px 18px; border: 4px solid #ffb74d; border-radius: 26px; background: #fffdf5; box-shadow: 0 14px 35px rgba(0,0,0,.3); }
+        .character-missions-title { margin: 0 38px 7px; color: #e65100; font-size: 21px; font-weight: 900; text-align: center; }
+        .character-missions-note { margin: 0 0 16px; color: #78909c; font-size: 12px; font-weight: bold; text-align: center; }
+        .character-mission-list { display: flex; flex-direction: column; gap: 9px; }
+        .character-mission-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 12px 10px; border: 2px solid #ffe0b2; border-radius: 14px; background: white; }
+        .character-mission-row.complete { border-color: #81c784; background: #f1f8e9; }
+        .character-mission-label { color: #4e342e; font-size: 14px; font-weight: 900; }
+        .character-mission-status { margin-top: 4px; color: #78909c; font-size: 11px; font-weight: bold; }
+        .character-mission-reward { color: #e65100; font-size: 12px; font-weight: 900; white-space: nowrap; }
+        .character-mission-claim { min-width: 65px; padding: 8px 7px; border: 0; border-radius: 999px; background: #ff9800; color: white; font-size: 11px; font-weight: 900; cursor: pointer; }
+        .character-mission-claim:disabled { background: #cfd8dc; color: #78909c; cursor: not-allowed; }
+        .character-mission-claim.claimed { background: #90a4ae; }
         @media (max-width: 480px) {
             .mission-tabs { gap: 4px; }
             .mission-tab { font-size: 11px; }
@@ -1295,13 +1328,16 @@
             .mission-card-reward { font-size: 12px; }
             .mission-claim-btn { min-width: 64px; padding-left: 6px; padding-right: 6px; font-size: 11px; }
             .monster-dex-grid { gap: 8px; padding: 4px; }
-            .dex-monster-card { padding-left: 4px; padding-right: 4px; border-radius: 16px; }
+            .dex-monster-card { padding-left: 4px; padding-right: 4px; border-radius: 8px; }
             .dex-card-image-wrap, .dex-monster-image, .dex-silhouette { min-height: 105px; height: 105px; }
             .dex-card-name { font-size: 11px; }
             .dex-card-stage { font-size: 9px; }
             .monster-dex-modal-card { grid-template-columns: 105px minmax(0, 1fr); gap: 10px; padding: 15px; }
             .dex-stage-btn { min-height: 36px; font-size: 11px; }
             #monster-dex-preview > .dex-monster-image, #monster-dex-preview > .dex-silhouette { height: 175px; }
+            .character-mission-row { grid-template-columns: minmax(0, 1fr) auto; }
+            .character-mission-reward { grid-column: 2; grid-row: 1; }
+            .character-mission-claim { grid-column: 1 / -1; width: 100%; }
         }
         @media (max-width: 620px) {
             .home-footer-menu { gap: 10px; }
@@ -2709,12 +2745,14 @@
         <div class="monster-dex-page-content">
             <h1 class="monster-dex-title">モンスター図鑑</h1>
             <p class="monster-dex-subtitle">モンスターをタップすると進化形態を確認できます</p>
+            <div class="monster-dex-toolbar"><span class="monster-dex-filter">ALL</span><span class="monster-dex-count">所持キャラクター 1 / 3</span></div>
             <div id="monster-dex-grid" class="monster-dex-grid" aria-live="polite"></div>
         </div>
     </div>
 
     <div id="monster-dex-modal" class="monster-dex-modal" role="dialog" aria-modal="true" aria-label="モンスターの進化形態">
         <div class="monster-dex-modal-card">
+            <button id="monster-dex-character-mission-btn" type="button" aria-label="キャラクターミッションを開く">📝</button>
             <h2 class="monster-dex-modal-title">進化形態を選択</h2>
             <div id="monster-dex-stage-list" class="monster-dex-stage-list"></div>
             <div class="monster-dex-preview-panel">
@@ -2722,6 +2760,15 @@
                 <div id="monster-dex-preview-note" class="monster-dex-preview-note"></div>
                 <button id="monster-dex-close-btn" class="secondary-btn" type="button">閉じる</button>
             </div>
+        </div>
+    </div>
+
+    <div id="character-missions-modal" class="monster-dex-modal" role="dialog" aria-modal="true" aria-label="キャラクターミッション">
+        <div class="character-missions-card">
+            <h2 id="character-mission-title" class="character-missions-title">キャラクターミッション</h2>
+            <p class="character-missions-note">このミッションはキャラクターごとに共通です。達成後に「受け取る」を押してください。</p>
+            <div id="character-mission-list" class="character-mission-list"></div>
+            <button id="character-missions-close-btn" class="secondary-btn" type="button" style="margin-top:16px; width:100%;">図鑑に戻る</button>
         </div>
     </div>
 
@@ -3213,7 +3260,7 @@
     </script>
     <script type="module" src="screenNav.js?v=8"></script>
     <script type="module" src="missions.js?v=2"></script>
-    <script type="module" src="dex.js?v=1"></script>
+    <script type="module" src="dex.js?v=2"></script>
     <script type="module" src="ranking.js?v=10"></script>
     <script type="module" src="game.js?v=6"></script>
     <script type="module" src="gacha.js?v=3"></script>
