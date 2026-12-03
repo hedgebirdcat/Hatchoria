@@ -35,6 +35,14 @@ function ensurePlayerDefaults(player) {
     player.level = Math.max(1, Number(player.level) || 1);
     player.goal = Math.max(10, Number(player.goal) || 50);
     player.characterTickets = Math.max(0, Number(player.characterTickets) || 0);
+    const weekKey = tokyoWeekKey();
+    if (player.shopWeeklyTicketClaimedKey !== weekKey) {
+        player.shopWeeklyTicketExchangeCount = 0;
+    } else if (player.shopWeeklyTicketExchangeCount === undefined) {
+        // 旧仕様で今週1回交換済みのデータは1回分として引き継ぐ。
+        player.shopWeeklyTicketExchangeCount = 1;
+    }
+    player.shopWeeklyTicketExchangeCount = Math.max(0, Math.min(TICKET_LIMIT, Number(player.shopWeeklyTicketExchangeCount) || 0));
     if (!Array.isArray(player.ownedMonsters)) player.ownedMonsters = [];
 }
 
@@ -63,9 +71,8 @@ function currentState(player) {
     ensurePlayerDefaults(player);
     return {
         dailyAvailable: player.shopDailyXpClaimedDate !== tokyoDateKey(),
-        weeklyClaimed: player.shopWeeklyTicketClaimedKey === tokyoWeekKey(),
-        ticketCount: Math.min(player.characterTickets, TICKET_LIMIT),
-        ticketCapacityAvailable: player.characterTickets < TICKET_LIMIT
+        weeklyExchangeCount: player.shopWeeklyTicketExchangeCount,
+        weeklyAvailable: player.shopWeeklyTicketExchangeCount < TICKET_LIMIT
     };
 }
 
@@ -91,15 +98,13 @@ function productMarkup(player) {
         </article>`;
     }
 
-    const unavailable = state.weeklyClaimed || !state.ticketCapacityAvailable;
-    const message = !state.ticketCapacityAvailable
-        ? "交換上限に達しました"
-        : state.weeklyClaimed ? "今週は交換済みです" : "";
+    const unavailable = !state.weeklyAvailable;
+    const message = unavailable ? "交換上限に達しました" : "";
     return `<article class="shop-product-card${unavailable ? " unavailable" : ""}">
         <div class="shop-product-icon"><img src="assets/images/ticket-common.png" alt="キャラクターチケット"></div>
         <h2>キャラクターチケット</h2>
         <p>3属性ガチャを1回引けます</p>
-        <div class="shop-product-stock">所持 ${state.ticketCount} / ${TICKET_LIMIT}　残り交換可能 ${Math.max(0, TICKET_LIMIT - state.ticketCount)} / ${TICKET_LIMIT}</div>
+        <div class="shop-product-stock">交換済み ${state.weeklyExchangeCount} / ${TICKET_LIMIT}　残り ${Math.max(0, TICKET_LIMIT - state.weeklyExchangeCount)} / ${TICKET_LIMIT}</div>
         <div class="shop-product-price">🪙 ${WEEKLY_TICKET_COST}</div>
         <button class="shop-exchange-btn" type="button" data-shop-product="weekly-ticket" ${unavailable ? "disabled" : ""}>交換する</button>
         ${unavailable ? `<div class="shop-unavailable-label">${message}</div>` : ""}
@@ -135,7 +140,7 @@ async function exchangeProduct(productId) {
     }
 
     if (productId === "weekly-ticket") {
-        if (state.weeklyClaimed || !state.ticketCapacityAvailable) return;
+        if (!state.weeklyAvailable) return;
         if (player.coins < WEEKLY_TICKET_COST) {
             alert(`コインが足りません。${WEEKLY_TICKET_COST}コイン必要です。`);
             return;
@@ -143,6 +148,7 @@ async function exchangeProduct(productId) {
         player.coins -= WEEKLY_TICKET_COST;
         player.characterTickets += 1;
         player.shopWeeklyTicketClaimedKey = tokyoWeekKey();
+        player.shopWeeklyTicketExchangeCount += 1;
         await saveGame();
         renderShop();
         window.dispatchEvent(new Event("hatchoria:shopUpdated"));

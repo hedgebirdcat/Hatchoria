@@ -223,7 +223,8 @@ export async function saveAll({
     characterTickets,
     ownedMonsters,
     shopDailyXpClaimedDate,
-    shopWeeklyTicketClaimedKey
+    shopWeeklyTicketClaimedKey,
+    shopWeeklyTicketExchangeCount
 
 }) {
 
@@ -267,6 +268,7 @@ export async function saveAll({
     if (ownedMonsters !== undefined) data.ownedMonsters = ownedMonsters;
     if (shopDailyXpClaimedDate !== undefined) data.shopDailyXpClaimedDate = shopDailyXpClaimedDate;
     if (shopWeeklyTicketClaimedKey !== undefined) data.shopWeeklyTicketClaimedKey = shopWeeklyTicketClaimedKey;
+    if (shopWeeklyTicketExchangeCount !== undefined) data.shopWeeklyTicketExchangeCount = shopWeeklyTicketExchangeCount;
 
     await savePlayerData(data);
 
