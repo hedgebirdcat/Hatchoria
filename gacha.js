@@ -10,6 +10,7 @@ const rewards = [
     { name: "道化師の仮面 🎭", icon: "🎭", rarity: "COMMON", cssClass: "item-common", tagClass: "tag-common" }
 ];
 const GACHA_COST = 500;
+const CHARACTER_DUPLICATE_CONVERT_REWARD = 200;
 const CHARACTER_TICKET_KEY = "characterTickets";
 const CHARACTER_POOL = [
     { id: "fire", name: "火属性キャラクター", icon: "🔥", color: "#ef4444" },
@@ -17,6 +18,7 @@ const CHARACTER_POOL = [
     { id: "water", name: "水属性キャラクター", icon: "💧", color: "#2563eb" }
 ];
 let currentGachaReward = null;
+let currentCharacterResult = null;
 let els = {};
 
 function cacheElements() {
@@ -25,7 +27,10 @@ function cacheElements() {
         drawBtn: document.getElementById("gacha-draw-action-btn"), choiceContainer: document.getElementById("gacha-choice-container"),
         holdBtn: document.getElementById("gacha-hold-btn"), keepBtn: document.getElementById("gacha-keep-btn"),
         tickets: document.getElementById("character-ticket-count"), characterDrawBtn: document.getElementById("character-gacha-draw-btn"),
-        characterResult: document.getElementById("character-gacha-result"), characterBanner: document.getElementById("character-gacha-banner")
+        characterResult: document.getElementById("character-gacha-result"), characterBanner: document.getElementById("character-gacha-banner"),
+        characterResultActions: document.getElementById("character-gacha-result-actions"),
+        characterConvertBtn: document.getElementById("character-gacha-convert-btn"),
+        characterGetBtn: document.getElementById("character-gacha-get-btn")
     };
 }
 function updateCoinDisplay() {
@@ -37,6 +42,10 @@ function updateCoinDisplay() {
 function resetGachaState() {
     if (!els.mainBox) return;
     els.mainBox.innerHTML = "📦"; els.drawBtn.style.display = "inline-block"; els.choiceContainer.style.display = "none"; currentGachaReward = null;
+    currentCharacterResult = null;
+    if (els.characterResult) els.characterResult.innerHTML = "";
+    els.characterResultActions?.classList.remove("show");
+    if (els.characterDrawBtn) els.characterDrawBtn.disabled = false;
     updateCoinDisplay();
 }
 function drawGacha() {
@@ -81,13 +90,53 @@ function drawCharacterGacha() {
     const result = CHARACTER_POOL[Math.floor(Math.random() * CHARACTER_POOL.length)];
     const owned = ensureOwnedMonsters(player);
     const alreadyOwned = owned.some((m) => m.id === result.id);
-    if (!alreadyOwned) owned.push({ id: result.id, level: 1, exp: 0, goal: 50, egg: true });
+    currentCharacterResult = { result, alreadyOwned };
     els.characterDrawBtn.disabled = true;
-    els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><img class="character-gacha-egg" src="assets/images/${result.id}_1.webp" alt="${result.name}の卵" decoding="async"><strong>${result.icon} ${result.name}</strong><small>レベル1・卵の状態で獲得！${alreadyOwned ? "（所持済み）" : ""}</small></div>`;
+    els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><img class="character-gacha-egg" src="assets/images/${result.id}_1.webp" alt="${result.name}の卵" decoding="async"><strong>${result.icon} ${result.name}</strong><small>${alreadyOwned ? "所持済み・ゲットするとキャラクターレベル＋1" : "レベル1・卵の状態で獲得！"}</small></div>`;
+    els.characterResultActions?.classList.add("show");
     els.characterBanner.classList.add("is-drawing");
     setTimeout(() => els.characterBanner.classList.remove("is-drawing"), 900);
-    window.playFireworks?.(); updateCoinDisplay(); saveGame(); window.HatchoriaDex?.refresh();
-    setTimeout(() => { els.characterDrawBtn.disabled = false; }, 1200);
+    window.playFireworks?.(); updateCoinDisplay(); void saveGame();
+}
+
+async function convertCharacterResult() {
+    const player = getPlayerData();
+    if (!player || !currentCharacterResult) return;
+    player.coins = (Number(player.coins) || 0) + CHARACTER_DUPLICATE_CONVERT_REWARD;
+    await saveGame();
+    updateCoinDisplay();
+    els.characterResult.innerHTML = `<div class="gacha-result-msg">🪙 ${CHARACTER_DUPLICATE_CONVERT_REWARD}コインに変換しました</div>`;
+    els.characterResultActions?.classList.remove("show");
+    currentCharacterResult = null;
+    setTimeout(resetGachaState, 1800);
+}
+
+async function getCharacterResult() {
+    const player = getPlayerData();
+    if (!player || !currentCharacterResult) return;
+    const { result, alreadyOwned } = currentCharacterResult;
+    const owned = ensureOwnedMonsters(player);
+    const existing = owned.find((monster) => monster.id === result.id);
+    if (existing) {
+        existing.level = Math.max(1, Number(existing.level) || 1) + 1;
+        existing.gachaObtained = (Number(existing.gachaObtained) || 0) + 1;
+    } else {
+        owned.push({ id: result.id, level: 1, exp: 0, goal: 50, egg: true, gachaObtained: 1 });
+    }
+    if (player.monster === result.id && existing) {
+        player.level = existing.level;
+        player.exp = Number(existing.exp) || 0;
+        player.goal = Number(existing.goal) || 50;
+        player.monsterLevel = existing.level;
+    }
+    await saveGame();
+    updateCoinDisplay();
+    els.characterResult.innerHTML = `<div class="gacha-result-msg">${result.icon} ${result.name}をゲットしました！${alreadyOwned ? " キャラクターレベルが＋1されました。" : ""}</div>`;
+    els.characterResultActions?.classList.remove("show");
+    currentCharacterResult = null;
+    window.HatchoriaDex?.refresh();
+    window.dispatchEvent(new Event("hatchoria:shopUpdated"));
+    setTimeout(resetGachaState, 1800);
 }
 function setupGachaTabs() {
     document.querySelectorAll("[data-gacha-tab]").forEach((tab) => tab.addEventListener("click", () => {
@@ -99,6 +148,8 @@ function setupGachaTabs() {
 function setup() {
     cacheElements(); if (!els.mainBox) return;
     els.drawBtn?.addEventListener("click", drawGacha); els.holdBtn?.addEventListener("click", holdItem); els.keepBtn?.addEventListener("click", keepItem); els.characterDrawBtn?.addEventListener("click", drawCharacterGacha);
+    els.characterConvertBtn?.addEventListener("click", convertCharacterResult);
+    els.characterGetBtn?.addEventListener("click", getCharacterResult);
     setupGachaTabs();
     updateCoinDisplay();
 }
