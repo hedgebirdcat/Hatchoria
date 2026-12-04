@@ -4,7 +4,7 @@
   "description": "英語で育てる、新しい冒険。",
   "lang": "ja",
   "dir": "ltr",
-  "start_url": "./home.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
