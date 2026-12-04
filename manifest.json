@@ -1,0 +1,27 @@
+{
+  "name": "Hatchoria",
+  "short_name": "Hatchoria",
+  "description": "英語で育てる、新しい冒険。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./home.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#dff6ff",
+  "theme_color": "#42a5f5",
+  "icons": [
+    {
+      "src": "./assets/images/pwa-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/images/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
