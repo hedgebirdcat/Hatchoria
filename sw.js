@@ -1,4 +1,4 @@
-const CACHE_NAME = "hatchoria-shell-v1";
+const CACHE_NAME = "hatchoria-shell-v2-login-start";
 const APP_SHELL = [
     "./",
     "./index.html",
