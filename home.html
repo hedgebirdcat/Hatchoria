@@ -478,13 +478,23 @@
         #tutorial-text { font-size: 15px; font-weight: 900; line-height: 1.7; }
         #tutorial-finish-btn { margin-top: 12px; padding: 11px 28px; border: 0; border-radius: 999px; background: #42a5f5; color: #fff; font-weight: 900; cursor: pointer; }
         .tutorial-target {
-            position: relative !important;
             z-index: 70002 !important;
-            animation: tutorialTargetPulse 1s ease-in-out infinite alternate;
+            animation: tutorialTargetPulse 1.15s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 3px rgba(255,255,255,.98))
+                    drop-shadow(0 0 9px rgba(255,255,255,.95))
+                    drop-shadow(0 0 18px rgba(255,255,255,.78));
         }
         @keyframes tutorialTargetPulse {
-            from { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #42a5f5); }
-            to { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #42a5f5); }
+            from {
+                filter: drop-shadow(0 0 3px rgba(255,255,255,.98))
+                        drop-shadow(0 0 9px rgba(255,255,255,.95))
+                        drop-shadow(0 0 17px rgba(255,255,255,.72));
+            }
+            to {
+                filter: drop-shadow(0 0 7px rgba(255,255,255,1))
+                        drop-shadow(0 0 16px rgba(255,255,255,.98))
+                        drop-shadow(0 0 30px rgba(255,255,255,.86));
+            }
         }
         .profile-intro-text {
             font-size: 14px;
