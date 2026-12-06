@@ -266,6 +266,11 @@ window.addEventListener("DOMContentLoaded", () => {
                 player.monster = DEFAULT_MONSTER;
             }
 
+            // 既存ユーザーにはチュートリアルを強制せず、新規登録ユーザーだけ実行する。
+            if (player.tutorialCompleted === undefined) {
+                player.tutorialCompleted = Boolean(player.friendCode);
+            }
+
             // 卵選択が済んでいるかどうかのフラグが未設定の場合、
             // すでにフレンドコードを持つ(=既存の)ユーザーは選択済み扱いにする。
             // フレンドコードが無い完全新規のユーザーはfalse(未選択)にしておく。
@@ -533,6 +538,21 @@ function handleCheck() {
 
     const correct = currentQuiz.a.includes(value);
 
+    // 初回チュートリアル中は、不正解でも自動で次の問題へ進めず、
+    // 同じ問題にもう一度答えられるようにする。
+    if (!correct && player?.tutorialCompleted === false) {
+        showJudgeMark("×");
+        combo = 0;
+        player.combo = 0;
+        window.dispatchEvent(new CustomEvent("hatchoria:tutorialWrong", {
+            detail: { answer: currentQuiz.a.join("、") }
+        }));
+        isWaiting = false;
+        updateDisplay();
+        persist();
+        return;
+    }
+
     if (correct) {
 
         handleCorrect();
@@ -630,6 +650,12 @@ function handleCorrect() {
     if (levelUps > 0) window.HatchoriaMissions?.record("levelUp", levelUps);
     syncCurrentCharacterProgress();
     if (levelUps > 0) updateDisplay();
+
+    if (player?.tutorialCompleted === false) {
+        window.dispatchEvent(new CustomEvent("hatchoria:tutorialCorrect", {
+            detail: { gainedXP, combo }
+        }));
+    }
 
 }
 
@@ -747,6 +773,10 @@ function finishRound() {
     els.clearOverlay.style.display = "flex";
     void els.clearOverlay.offsetWidth;
     els.clearOverlay.classList.add("show");
+
+    if (player?.tutorialCompleted === false) {
+        window.dispatchEvent(new Event("hatchoria:tutorialFinished"));
+    }
 
 }
 

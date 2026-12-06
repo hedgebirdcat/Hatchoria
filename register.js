@@ -89,6 +89,7 @@ form.addEventListener("submit", async (e) => {
             userId:user.uid,
 
             friendCode:null,
+            tutorialCompleted:false,
 
             dailyRewardDate:null,
 

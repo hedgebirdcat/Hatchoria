@@ -249,6 +249,7 @@ function submitAccountName() {
 
     player.accountName = inputName;
     player.friendCode = generateFriendCode();
+    if (player.tutorialCompleted === undefined) player.tutorialCompleted = false;
 
     saveGame();
     registerFriendCode(player.friendCode, player.accountName);
@@ -271,6 +272,7 @@ function handleStarterChoice(type) {
     player.monster = type;
     player.monsterLevel = 1;
     player.starterChosen = true;
+    if (player.tutorialCompleted === undefined) player.tutorialCompleted = false;
 
     saveGame();
 
@@ -278,6 +280,7 @@ function handleStarterChoice(type) {
 
     // ホーム画面の表示更新・ログインボーナス確認をトリガーする
     window.dispatchEvent(new Event("hatchoria:playerReady"));
+    window.dispatchEvent(new Event("hatchoria:starterChosen"));
 
 }
 

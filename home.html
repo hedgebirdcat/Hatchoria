@@ -451,6 +451,41 @@
             background: #eceff1;
             color: #455a64;
         }
+        #tutorial-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 70000;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 28px 18px;
+            background: rgba(0,0,0,.28);
+            pointer-events: none;
+        }
+        #tutorial-overlay.show { display: flex; }
+        #tutorial-card {
+            width: min(92vw, 560px);
+            padding: 18px 20px;
+            border: 3px solid #42a5f5;
+            border-radius: 20px;
+            background: rgba(255,255,255,.98);
+            color: #263238;
+            box-shadow: 0 10px 28px rgba(0,0,0,.3);
+            text-align: center;
+            pointer-events: auto;
+        }
+        #tutorial-card-title { margin-bottom: 8px; color: #1565c0; font-size: 19px; font-weight: 900; }
+        #tutorial-text { font-size: 15px; font-weight: 900; line-height: 1.7; }
+        #tutorial-finish-btn { margin-top: 12px; padding: 11px 28px; border: 0; border-radius: 999px; background: #42a5f5; color: #fff; font-weight: 900; cursor: pointer; }
+        .tutorial-target {
+            position: relative !important;
+            z-index: 70002 !important;
+            animation: tutorialTargetPulse 1s ease-in-out infinite alternate;
+        }
+        @keyframes tutorialTargetPulse {
+            from { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #42a5f5); }
+            to { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px #42a5f5); }
+        }
         .profile-intro-text {
             font-size: 14px;
             font-weight: normal;
@@ -3246,6 +3281,14 @@
         </div>
     </div>
 
+    <div id="tutorial-overlay" role="dialog" aria-live="polite" aria-label="チュートリアル">
+        <div id="tutorial-card">
+            <div id="tutorial-card-title">Hatchoria チュートリアル</div>
+            <div id="tutorial-text"></div>
+            <button id="tutorial-finish-btn" type="button" hidden>自由に遊ぶ</button>
+        </div>
+    </div>
+
     <script>
         /* ==========================================================================
            JSメインロジック
@@ -3557,5 +3600,6 @@
     <script type="module" src="gift.js?v=5"></script>
     <script type="module" src="friends.js?v=5"></script>
     <script type="module" src="match.js?v=4"></script>
+    <script type="module" src="tutorial.js?v=2"></script>
 </body>
 </html>

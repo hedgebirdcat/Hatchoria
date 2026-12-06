@@ -74,6 +74,7 @@ window.HatchoriaNav = {
 document.querySelector(".adventure")
     ?.addEventListener("click", () => {
         showScreen("adventure");
+        window.dispatchEvent(new Event("hatchoria:tutorialAdventure"));
     });
 
 // アドベンチャー → ホームに戻る
@@ -86,6 +87,7 @@ document.querySelector(".adventure-choice")
 
         showScreen("game");
         window.dispatchEvent(new Event("hatchoria:enterGame"));
+        window.dispatchEvent(new Event("hatchoria:tutorialGameStarted"));
 
     });
 
