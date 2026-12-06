@@ -123,7 +123,9 @@ function continueToGame() {
 function bindNavigationGuards() {
     document.addEventListener("click", (event) => {
         if (!isActive() || !tutorialStarted) return;
-        const allowed = event.target.closest(".tutorial-target, #tutorial-finish-btn");
+        // プレゼントボックスはチュートリアル中でも確認できるようにする。
+        // 開いた後の閉じる・受け取る操作もギフトオーバーレイ内として許可する。
+        const allowed = event.target.closest(".tutorial-target, #tutorial-finish-btn, #home-gift-btn, #gift-overlay");
         if (!allowed) {
             const current = window.HatchoriaNav?.getCurrentScreen();
             if (current === "home" || current === "adventure" || current === "game") event.stopImmediatePropagation();
