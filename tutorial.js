@@ -25,6 +25,19 @@ function targetFor(stage) {
 
 function clearTarget() {
     document.querySelectorAll(".tutorial-target").forEach((node) => node.classList.remove("tutorial-target"));
+    elements.spotlight?.classList.remove("show");
+}
+
+function positionSpotlight(target) {
+    if (!target || !elements.spotlight) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const padding = 10;
+    elements.spotlight.style.left = `${Math.max(4, rect.left - padding)}px`;
+    elements.spotlight.style.top = `${Math.max(4, rect.top - padding)}px`;
+    elements.spotlight.style.width = `${rect.width + padding * 2}px`;
+    elements.spotlight.style.height = `${rect.height + padding * 2}px`;
+    elements.spotlight.classList.add("show");
 }
 
 function setStage(stage, text) {
@@ -32,7 +45,10 @@ function setStage(stage, text) {
     tutorialStage = stage;
     clearTarget();
     const target = targetFor(stage);
-    if (target) target.classList.add("tutorial-target");
+    if (target) {
+        target.classList.add("tutorial-target");
+        requestAnimationFrame(() => positionSpotlight(target));
+    }
     elements.text.textContent = text;
     elements.overlay.classList.add("show");
     elements.overlay.dataset.stage = stage;
@@ -127,12 +143,21 @@ window.HatchoriaTutorial = {
 window.addEventListener("DOMContentLoaded", () => {
     elements = {
         overlay: document.getElementById("tutorial-overlay"),
+        spotlight: document.getElementById("tutorial-spotlight"),
         text: document.getElementById("tutorial-text"),
         finishButton: document.getElementById("tutorial-finish-btn")
     };
     if (!elements.overlay) return;
     elements.finishButton.addEventListener("click", continueToGame);
     bindNavigationGuards();
+    window.addEventListener("resize", () => {
+        const target = document.querySelector(".tutorial-target");
+        if (target && isActive()) positionSpotlight(target);
+    });
+    window.addEventListener("scroll", () => {
+        const target = document.querySelector(".tutorial-target");
+        if (target && isActive()) positionSpotlight(target);
+    }, true);
 });
 
 window.addEventListener("hatchoria:starterChosen", startAfterStarter);

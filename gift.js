@@ -199,7 +199,7 @@ function renderGifts() {
     updateGiftBadge(currentGifts);
 
     if (!currentGifts.length) {
-        list.innerHTML = `<div class="gift-empty-text">受け取れるギフトはありません。</div>`;
+        list.innerHTML = `<div class="gift-empty-text">配布・プレゼントはありません</div>`;
         return;
     }
 
