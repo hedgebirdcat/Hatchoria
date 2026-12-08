@@ -3628,15 +3628,20 @@
     <script type="module" src="shop.js?v=1"></script>
     <script type="module" src="profile.js?v=9"></script>
     <script>
-        // gift.jsの読み込みがキャッシュや通信状態で遅れても、ボタン自体は開けるようにする。
-        document.getElementById("home-gift-btn")?.addEventListener("click", () => {
-            document.getElementById("gift-overlay")?.classList.add("show");
-        });
-        document.getElementById("gift-close-btn")?.addEventListener("click", () => {
-            document.getElementById("gift-overlay")?.classList.remove("show");
-        });
+        // gift.jsの読み込み遅延や、チュートリアルのクリック制限があっても
+        // pointerdownの段階でプレゼント画面を開閉できるようにする。
+        const openGiftOverlayFallback = () => document.getElementById("gift-overlay")?.classList.add("show");
+        const closeGiftOverlayFallback = () => document.getElementById("gift-overlay")?.classList.remove("show");
+        document.addEventListener("pointerdown", (event) => {
+            const target = event.target?.closest?.("#home-gift-btn, #gift-overlay");
+            if (!target) return;
+            if (event.target.closest?.("#home-gift-btn")) openGiftOverlayFallback();
+            if (event.target.closest?.("#gift-close-btn")) closeGiftOverlayFallback();
+        }, true);
+        document.getElementById("home-gift-btn")?.addEventListener("click", openGiftOverlayFallback);
+        document.getElementById("gift-close-btn")?.addEventListener("click", closeGiftOverlayFallback);
     </script>
-    <script type="module" src="gift.js?v=6"></script>
+    <script type="module" src="gift.js?v=7"></script>
     <script type="module" src="friends.js?v=5"></script>
     <script type="module" src="match.js?v=4"></script>
     <script type="module" src="tutorial.js?v=3"></script>

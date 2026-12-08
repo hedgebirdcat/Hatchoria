@@ -125,7 +125,9 @@ function bindNavigationGuards() {
         if (!isActive() || !tutorialStarted) return;
         // プレゼントボックスはチュートリアル中でも確認できるようにする。
         // 開いた後の閉じる・受け取る操作もギフトオーバーレイ内として許可する。
-        const allowed = event.target.closest(".tutorial-target, #tutorial-finish-btn, #home-gift-btn, #gift-overlay");
+        const targetElement = event.target?.closest ? event.target : event.target?.parentElement;
+        const allowed = targetElement?.closest?.(".tutorial-target, #tutorial-finish-btn, #home-gift-btn, #gift-overlay")
+            || event.composedPath?.().some((node) => node?.id === "home-gift-btn" || node?.id === "gift-overlay");
         if (!allowed) {
             const current = window.HatchoriaNav?.getCurrentScreen();
             if (current === "home" || current === "adventure" || current === "game") event.stopImmediatePropagation();
