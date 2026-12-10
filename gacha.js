@@ -90,9 +90,11 @@ function drawCharacterGacha() {
     const result = CHARACTER_POOL[Math.floor(Math.random() * CHARACTER_POOL.length)];
     const owned = ensureOwnedMonsters(player);
     const alreadyOwned = owned.some((m) => m.id === result.id);
-    currentCharacterResult = { result, alreadyOwned };
+    const existing = owned.find((m) => m.id === result.id);
+    const currentLevel = existing ? Math.max(1, Number(existing.level) || 1) : 1;
+    currentCharacterResult = { result, alreadyOwned, currentLevel };
     els.characterDrawBtn.disabled = true;
-    els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><img class="character-gacha-egg" src="assets/images/${result.id}_1.webp" alt="${result.name}の卵" decoding="async"><strong>${result.icon} ${result.name}</strong><small>${alreadyOwned ? "所持済み・ゲットするとキャラクターレベル＋1" : "レベル1・卵の状態で獲得！"}</small></div>`;
+    els.characterResult.innerHTML = `<div class="character-gacha-flash" style="--character-color:${result.color}"><img class="character-gacha-egg" src="assets/images/${result.id}_1.webp" alt="${result.name}の卵" decoding="async"><strong>${result.icon} ${result.name}</strong><small>${alreadyOwned ? `所持済み・レベル${currentLevel}に被り分＋1` : "レベル1・卵の状態で獲得！"}</small></div>`;
     els.characterResultActions?.classList.add("show");
     els.characterBanner.classList.add("is-drawing");
     setTimeout(() => els.characterBanner.classList.remove("is-drawing"), 900);
@@ -118,10 +120,12 @@ async function getCharacterResult() {
     const owned = ensureOwnedMonsters(player);
     const existing = owned.find((monster) => monster.id === result.id);
     let previousLevel = 0;
+    let duplicateCount = 0;
     if (existing) {
         previousLevel = Math.max(1, Number(existing.level) || 1);
         // 重複入手分はキャラクターレベルへ加算せず、入手回数だけ記録する。
         existing.gachaObtained = (Number(existing.gachaObtained) || 0) + 1;
+        duplicateCount = Math.max(1, existing.gachaObtained - 1);
     } else {
         owned.push({ id: result.id, level: 1, exp: 0, goal: 50, egg: true, gachaObtained: 1 });
     }
@@ -134,7 +138,7 @@ async function getCharacterResult() {
     await saveGame();
     updateCoinDisplay();
     const levelMessage = alreadyOwned
-        ? ` キャラクターレベル ${previousLevel} ＋1`
+        ? ` キャラクターレベル ${previousLevel} ＋${duplicateCount}`
         : "";
     els.characterResult.innerHTML = `<div class="gacha-result-msg">${result.icon} ${result.name}をゲットしました！${levelMessage}</div>`;
     els.characterResultActions?.classList.remove("show");
