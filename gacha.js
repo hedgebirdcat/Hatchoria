@@ -117,8 +117,10 @@ async function getCharacterResult() {
     const { result, alreadyOwned } = currentCharacterResult;
     const owned = ensureOwnedMonsters(player);
     const existing = owned.find((monster) => monster.id === result.id);
+    let previousLevel = 0;
     if (existing) {
-        existing.level = Math.max(1, Number(existing.level) || 1) + 1;
+        previousLevel = Math.max(1, Number(existing.level) || 1);
+        // 重複入手分はキャラクターレベルへ加算せず、入手回数だけ記録する。
         existing.gachaObtained = (Number(existing.gachaObtained) || 0) + 1;
     } else {
         owned.push({ id: result.id, level: 1, exp: 0, goal: 50, egg: true, gachaObtained: 1 });
@@ -131,7 +133,10 @@ async function getCharacterResult() {
     }
     await saveGame();
     updateCoinDisplay();
-    els.characterResult.innerHTML = `<div class="gacha-result-msg">${result.icon} ${result.name}をゲットしました！${alreadyOwned ? " キャラクターレベルが＋1されました。" : ""}</div>`;
+    const levelMessage = alreadyOwned
+        ? ` キャラクターレベル ${previousLevel} ＋1`
+        : "";
+    els.characterResult.innerHTML = `<div class="gacha-result-msg">${result.icon} ${result.name}をゲットしました！${levelMessage}</div>`;
     els.characterResultActions?.classList.remove("show");
     currentCharacterResult = null;
     window.HatchoriaDex?.refresh();
